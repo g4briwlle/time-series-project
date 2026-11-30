@@ -1,34 +1,103 @@
 import matplotlib.pyplot as plt
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
-from data.reader import DataReader, SERIES
+
+try:
+    from .data.reader import DataReader, SERIES
+except ImportError:
+    from data.reader import DataReader, SERIES
+
+
+SEASONAL_PERIOD = 7
+SEASONAL_DIFFERENCE = 1
+REGULAR_DIFFERENCES = {
+    "store_total": 1,
+    "FOODS": 1,
+    "HOBBIES": 1,
+}
+
+
+def difference_series(y):
+    """Apply seasonal differencing first, then regular differencing."""
+    seasonally_differenced = y.copy()
+    for _ in range(SEASONAL_DIFFERENCE):
+        seasonally_differenced = seasonally_differenced.diff(SEASONAL_PERIOD)
+
+    stationary = seasonally_differenced.copy()
+    for _ in range(REGULAR_DIFFERENCES.get(y.name, 1)):
+        stationary = stationary.diff()
+
+    return seasonally_differenced, stationary
+
 
 def plotSeries(data):
     for nome in SERIES:
         y = data.get_series(nome)
+        y.name = nome
+        seasonally_differenced, stationary = difference_series(y)
+        d = REGULAR_DIFFERENCES[nome]
 
-        # Plota a série
-        fig, axes = plt.subplots(3, 1, figsize=(10, 12))
-        axes[0].plot(y.index, y.values, c="#1B365D", alpha=0.9)
-        axes[0].set_title(f"{nome}")
+        fig, axes = plt.subplots(2, 3, figsize=(15, 8))
 
-        # Plota o ACF e PACF
-        plot_acf(y.dropna(), lags=40, ax=axes[1], title='ACF', color="#4A777A")
-        plot_pacf(y.dropna(), lags=40, ax=axes[2], method="ywm", title='PACF', color="#4A777A")
+        axes[0, 0].plot(y.index, y.values, c="#1B365D", alpha=0.9)
+        axes[0, 0].set_title(f"{nome} — nível")
 
-        # Muda a cor do intervalo de confiança
-        for collection in axes[1].collections:
+        axes[0, 1].plot(
+            seasonally_differenced.index,
+            seasonally_differenced.values,
+            c="#1B365D",
+            alpha=0.9,
+        )
+        axes[0, 1].set_title(f"{nome} — diferença sazonal D=1")
+
+        axes[0, 2].plot(
+            stationary.index,
+            stationary.values,
+            c="#1B365D",
+            alpha=0.9,
+        )
+        axes[0, 2].set_title(f"{nome} — série diferenciada d={d}, D=1")
+
+        plot_acf(
+            stationary.dropna(),
+            lags=40,
+            ax=axes[1, 0],
+            title=f"ACF da série diferenciada (d={d}, D=1)",
+            color="#4A777A",
+        )
+        plot_pacf(
+            stationary.dropna(),
+            lags=40,
+            ax=axes[1, 1],
+            method="ywm",
+            title=f"PACF da série diferenciada (d={d}, D=1)",
+            color="#4A777A",
+        )
+
+        axes[1, 2].axis("off")
+        axes[1, 2].text(
+            0.05,
+            0.65,
+            f"D = 1\ns = {SEASONAL_PERIOD}\nd = {d}\n\n"
+            f"ACF/PACF calculadas em:\n"
+            f"(1-B^{SEASONAL_PERIOD})^D(1-B)^d y_t",
+            ha="left",
+            va="top",
+            fontsize=11,
+        )
+
+        for collection in axes[1, 0].collections:
             if isinstance(collection, plt.matplotlib.collections.PolyCollection):
                 collection.set_color("#D9E1E8")
                 collection.set_alpha(0.8)
 
-        for collection in axes[2].collections:
-                if isinstance(collection, plt.matplotlib.collections.PolyCollection):
-                    collection.set_color("#D9E1E8")
-                    collection.set_alpha(0.8)
+        for collection in axes[1, 1].collections:
+            if isinstance(collection, plt.matplotlib.collections.PolyCollection):
+                collection.set_color("#D9E1E8")
+                collection.set_alpha(0.8)
 
-        # Salva a imagem
         fig.tight_layout()
         fig.savefig(f"./figures/{nome}.png", dpi=120)
+        plt.close(fig)
 
 
 if __name__ == "__main__":

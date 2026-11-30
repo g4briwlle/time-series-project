@@ -3,12 +3,12 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 from src.data._config import BASE_PATH
 from src.data.reader import DataReader, SERIES
 
-# Dicionário com as ordens que você definiu na análise visual
+# Dicionário com as ordens finais identificadas para cada série
 # Formato: "nome_da_serie": ((p, d, q), (P, D, Q, m))
 SARIMA_ORDERS = {
     "store_total": ((1, 1, 1), (1, 1, 1, 7)),
     "FOODS":       ((1, 1, 1), (1, 1, 1, 7)),
-    "HOBBIES":     ((1, 0, 1), (1, 1, 1, 7)), # ou (1, 1, 1) dependendo dos testes
+    "HOBBIES":     ((1, 1, 1), (1, 1, 1, 7)),
 }
 
 OUTPUT_PATH = BASE_PATH / "outputs"

@@ -9,6 +9,12 @@ Um modelo ARIMA tradicional $(p, d, q)$ regular tenta modelar a dependência ape
 
 ## 2. Identificação das Ordens por Série
 
+| Série | SARIMA final $(p,d,q)(P,D,Q)_m$ | $d$ | $D$ | $m$ |
+|---|---|---:|---:|---:|
+| `store_total` | $(1,1,1)(1,1,1)_7$ | 1 | 1 | 7 |
+| `FOODS` | $(1,1,1)(1,1,1)_7$ | 1 | 1 | 7 |
+| `HOBBIES` | $(1,1,1)(1,1,1)_7$ | 1 | 1 | 7 |
+
 ### Séries `store_total` e `FOODS`
 As vendas de alimentos (*Foods*) representam a maior fatia do volume total da loja, o que faz com que a série `store_total` herde praticamente a mesma assinatura visual e de autocorrelação. Por isso, a mesma ordem foi ajustada para ambas.
 
@@ -19,7 +25,7 @@ As vendas de alimentos (*Foods*) representam a maior fatia do volume total da lo
 ### Série `HOBBIES`
 Esta categoria possui um comportamento estrutural mais ruidoso e uma quebra de patamar visível entre 2012 e 2013. O debate do grupo girou em torno de aplicar ou não a diferenciação não-sazonal ($d$).
 
-*   **A Dúvida entre $d=0$ e $d=1$**: Diferente de *Foods*, o ACF de *Hobbies* nos *lags* intra-semanais (1 a 6) cai para perto de zero de forma mais rápida. Isso nos levou a considerar um modelo $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$, assumindo que a série já fosse quase estacionária dentro das semanas. No entanto, devido à quebra de patamar histórico (aumento do nível de vendas no meio da série), a ausência de uma diferenciação ($d=0$) faria o modelo prever o futuro retornando para uma média histórica irreal. 
+*   **Candidato alternativo entre $d=0$ e $d=1$**: Diferente de *Foods*, o ACF de *Hobbies* nos *lags* intra-semanais (1 a 6) cai para perto de zero de forma mais rápida. Isso levou à avaliação do candidato $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$, assumindo que a série já fosse quase estacionária dentro das semanas. Devido à quebra de patamar histórico, esse candidato não foi adotado como modelo final.
 *   **Decisão**: Para blindar o modelo contra quebras estruturais e manter a consistência metodológica com as demais séries, optamos por forçar a primeira diferença ($d=1$). O componente sazonal manteve-se idêntico devido à presença confirmada dos picos semanais no ACF/PACF.
 *   **Ordem Final**: $\text{SARIMA}(1, 1, 1)(1, 1, 1)_7$
 

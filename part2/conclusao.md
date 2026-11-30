@@ -16,35 +16,35 @@ As linhas da Task 1 (quatro baselines e SARIMA) entram como foram entregues, e o
 | FOODS | Naive | 664,64 | 722,86 | 1,943 |
 | FOODS | Naive sazonal | 343,86 | 420,12 | 1,005 |
 | FOODS | Drift | 664,97 | 723,26 | 1,944 |
-| FOODS | SARIMA | 180,02 | 225,19 | 0,526 |
+| FOODS | SARIMA | 224,51 | 278,20 | 0,656 |
 | FOODS | Linear | 146,62 | 177,57 | 0,429 |
 | HOBBIES | Média | 110,99 | 141,31 | 1,216 |
 | HOBBIES | Naive | 169,04 | 204,73 | 1,851 |
 | HOBBIES | Naive sazonal | 102,25 | 146,65 | 1,120 |
 | HOBBIES | Drift | 170,30 | 205,90 | 1,865 |
-| HOBBIES | SARIMA | 78,47 | 95,08 | 0,859 |
+| HOBBIES | SARIMA | 75,74 | 95,87 | 0,829 |
 | HOBBIES | Linear | 83,58 | 101,31 | 0,915 |
 | store_total | Média | 813,89 | 1109,59 | 1,871 |
 | store_total | Naive | 862,75 | 966,63 | 1,983 |
 | store_total | Naive sazonal | 459,18 | 655,47 | 1,056 |
 | store_total | Drift | 863,28 | 966,76 | 1,984 |
-| store_total | SARIMA | 271,76 | 359,02 | 0,625 |
+| store_total | SARIMA | 340,36 | 448,70 | 0,782 |
 | store_total | Linear | 198,89 | 271,09 | 0,457 |
 
 ## Linear, naive sazonal e SARIMA
 
-- **FOODS:** o linear ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 146,62 contra 180,02 do SARIMA e 343,86 do naive sazonal; MASE de 0,429 contra 0,526 e 1,005.
-- **HOBBIES:** o linear (estratégia recursiva) bateu o naive sazonal nas três métricas (MAE de 83,58 contra 102,25; RMSE de 101,31 contra 146,65; MASE de 0,915 contra 1,120), mas perdeu para o SARIMA nas três (MAE de 83,58 contra 78,47; RMSE de 101,31 contra 95,08; MASE de 0,915 contra 0,859). A diferença para o SARIMA é pequena (6,5% em MAE). A estratégia direta (MAE 85,09) foi testada e descartada por ser pior que a recursiva.
-- **store_total:** o linear (mínimos quadrados, estratégia direta) ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 198,89 contra 271,76 do SARIMA e 459,18 do naive sazonal; MASE de 0,457 contra 0,625 e 1,056.
+- **FOODS:** o linear ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 146,62 contra 224,51 do SARIMA e 343,86 do naive sazonal; MASE de 0,429 contra 0,656 e 1,005.
+- **HOBBIES:** o linear (estratégia recursiva) bateu o naive sazonal nas três métricas (MAE de 83,58 contra 102,25; RMSE de 101,31 contra 146,65; MASE de 0,915 contra 1,120), mas perdeu para o SARIMA nas três (MAE de 83,58 contra 75,74; RMSE de 101,31 contra 95,87; MASE de 0,915 contra 0,829). A estratégia direta (MAE 85,09) foi testada e descartada por ser pior que a recursiva.
+- **store_total:** o linear (mínimos quadrados, estratégia direta) ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 198,89 contra 340,36 do SARIMA e 459,18 do naive sazonal; MASE de 0,457 contra 0,782 e 1,056.
 - Nenhum linear entregue perdeu para o naive sazonal em alguma métrica, então não há série e métrica a citar. (Observação: em HOBBIES o linear entregue perde para o SARIMA, mas não para o naive sazonal — a frase exigida pelo enunciado se refere ao naive sazonal.)
 
 ## Resíduos na validação
 
 Os resíduos são y - yhat: positivo quer dizer que o modelo previu abaixo do real. As figuras estão em `part2/figures/residuos_validacao.png` (resíduos por dia) e `part2/figures/metricas_por_modelo.png` (MAE, RMSE e MASE por modelo).
 
-- **FOODS:** o SARIMA previu abaixo do real em 20 dos 28 dias (viés médio de +107,7) e o linear previu acima em 19 dos 28 (viés médio de -87,2). Os dois erram em sentidos opostos.
-- **HOBBIES:** [tbd — recalcular com o modelo recursivo escolhido].
-- **store_total:** o SARIMA previu abaixo do real em 21 dos 28 dias (viés médio de +188,7). O linear previu abaixo em 17 dos 28 dias e o viés caiu para +74,3.
+- **FOODS:** o SARIMA final previu abaixo do real em 23 dos 28 dias (viés médio residual \(y-\hat y\) de +173,32); o modelo linear anterior não faz parte desta refit do SARIMA e suas comparações permanecem no próprio pipeline.
+- **HOBBIES:** o SARIMA final previu abaixo do real em 16 dos 28 dias (viés médio residual de +37,66).
+- **store_total:** o SARIMA final previu abaixo do real em 23 dos 28 dias (viés médio residual de +296,77).
 - Os resíduos de treino de cada modelo linear: [tbd] (cada autor).
 
 ## Texto de cada série
@@ -67,9 +67,9 @@ MÉTRICAS:
 - Naive sazonal: MAE 102,25 | RMSE 146,65 | MASE 1,120
 - Linear Direto (testado, descartado): MAE 85,09 | RMSE 103,09 | MASE 0,932
 - Linear Recursivo (escolhido como o modelo linear): MAE 83,58 | RMSE 101,31 | MASE 0,915
-- SARIMA: MAE 78,47 | RMSE 95,08 | MASE 0,859
+- SARIMA: MAE 75,74 | RMSE 95,87 | MASE 0,829
 
-O linear recursivo bate o naive sazonal nas três métricas (MAE 18,3% menor, RMSE 30,9% menor, MASE 0,915 contra 1,120). Contra o SARIMA da Task 1, o linear recursivo perde nas três métricas, mas a diferença é pequena (MAE 6,5% maior, RMSE 6,6% maior, MASE 0,915 contra 0,859). A escolha do recursivo sobre o direto se deve exclusivamente à melhor performance nas três métricas.
+O linear recursivo bate o naive sazonal nas três métricas (MAE 18,3% menor, RMSE 30,9% menor, MASE 0,915 contra 1,120). Contra o SARIMA da Task 1, o linear recursivo perde nas três métricas (MAE 83,58 contra 75,74; RMSE 101,31 contra 95,87; MASE 0,915 contra 0,829). A escolha do recursivo sobre o direto se deve exclusivamente à melhor performance nas três métricas.
 
 O motivo de usar regularização é que os lags (1, 7, 14, 21, 28) e as médias móveis (7 e 28 dias) são correlacionados entre si, e há covariáveis pouco úteis para HOBBIES (por exemplo, `snap_CA`, que é ligado a comida e tende a não afetar hobbies). A penalidade L1/L2 zera ou encolhe esses coeficientes automaticamente, sem corte manual, e reduz overfitting. Os melhores hiperparâmetros encontrados pelo 2NCV foram `alpha = [preencher]` e `l1_ratio = [preencher]` (ver saída do script).
 
@@ -92,12 +92,12 @@ Com isso, temos cerca de 13 covariáveis para ~1.856 pontos de dados no treino (
 | Modelo | MAE | RMSE | MASE |
 |--------|-----|------|------|
 | naive_sazonal | 459,18 | 655,47 | 1,056 |
-| sarima | 271,76 | 359,02 | 0,625 |
+| sarima | 340,36 | 448,70 | 0,782 |
 | linear | 198,89 | 271,09 | 0,457 |
 
 Contra o naive_sazonal: o linear vence nas três métricas. MAE cai 56,7% (459,18 → 198,89), RMSE cai 58,6% (655,47 → 271,09) e o MASE vai de 1,056 para 0,457 — abaixo de 1, o que significa que o modelo bate a escala do naive sazonal semanal in-sample do treino, a mesma escala usada na Task 1.
 
-Contra o sarima da Task 1 (mesma ordem, ajuste até 2016-03-27): o linear também vence. MAE 26,8% menor (271,76 → 198,89), RMSE 24,5% menor (359,02 → 271,09) e MASE de 0,625 para 0,457.
+Contra o SARIMA final da Task 1, ajustado até 2016-03-27 com \((2,0,1)(1,1,1)_7\), o linear também vence. MAE 41,5% menor (340,36 → 198,89), RMSE 39,6% menor (448,70 → 271,09) e MASE de 0,782 para 0,457.
 
 Em store_total, portanto, o linear não perde para o naive sazonal nem para o SARIMA em nenhuma das três métricas, e não há ressalva a registrar para esta série nesse quesito. O ganho sobre o naive sazonal é o esperado conceitualmente: o naive repete a última semana do treino sem ajustar por SNAP, evento, preço ou nível do lag-28; o linear faz exatamente esse ajuste, mantendo a mesma estrutura direta (sem recursão) e sem usar o y da validação em nenhuma coluna.
 

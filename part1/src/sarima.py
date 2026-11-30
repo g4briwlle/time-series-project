@@ -1,17 +1,69 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+from statsmodels.graphics.tsaplots import plot_acf
+from statsmodels.stats.diagnostic import acorr_ljungbox
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from src.data._config import BASE_PATH
 from src.data.reader import DataReader, SERIES
 
-# Dicionário com as ordens que você definiu na análise visual
+# Dicionário com as ordens finais identificadas para cada série
 # Formato: "nome_da_serie": ((p, d, q), (P, D, Q, m))
 SARIMA_ORDERS = {
-    "store_total": ((1, 1, 1), (1, 1, 1, 7)),
-    "FOODS":       ((1, 1, 1), (1, 1, 1, 7)),
-    "HOBBIES":     ((1, 0, 1), (1, 1, 1, 7)), # ou (1, 1, 1) dependendo dos testes
+    "store_total": ((2, 0, 1), (1, 1, 1, 7)),
+    "FOODS":       ((1, 0, 2), (1, 1, 1, 7)),
+    "HOBBIES":     ((1, 0, 2), (0, 1, 1, 7)),
 }
 
 OUTPUT_PATH = BASE_PATH / "outputs"
+FIGURES_PATH = BASE_PATH / "figures"
+RESIDUAL_LAGS = [7, 14, 21, 28, 35, 40]
+
+
+def diagnosticar_residuos(nome: str, resultado) -> pd.DataFrame:
+    """Residual ACF and Ljung-Box diagnostics on the training fit."""
+    residuos = resultado.resid.dropna()
+    standardized_values = np.asarray(
+        resultado.filter_results.standardized_forecasts_error,
+        dtype=float,
+    ).ravel()
+    standardized_values = standardized_values[~np.isnan(standardized_values)]
+    standardized_residuals = pd.Series(
+        standardized_values,
+        index=residuos.index[-len(standardized_values):],
+        name="standardized_residual",
+    )
+
+    fig, ax = plt.subplots(figsize=(10, 4))
+    plot_acf(
+        standardized_residuals,
+        lags=40,
+        ax=ax,
+        zero=True,
+        title=f"ACF dos resíduos padronizados — {nome}",
+    )
+    fig.tight_layout()
+    FIGURES_PATH.mkdir(exist_ok=True)
+    fig.savefig(FIGURES_PATH / f"residuos_sarima_acf_{nome}.png", dpi=120)
+    plt.close(fig)
+
+    p, d, q = SARIMA_ORDERS[nome][0]
+    P, D, Q, m = SARIMA_ORDERS[nome][1]
+    estimated_ar_ma_terms = p + q + P + Q
+    ljung_box = acorr_ljungbox(
+        standardized_residuals,
+        lags=RESIDUAL_LAGS,
+        model_df=estimated_ar_ma_terms,
+        return_df=True,
+    )
+    ljung_box = ljung_box.reset_index().rename(columns={"index": "lag"})
+    ljung_box.insert(0, "series", nome)
+    ljung_box.insert(1, "model_df", estimated_ar_ma_terms)
+    ljung_box.to_csv(
+        OUTPUT_PATH / f"ljung_box_sarima_{nome}.csv",
+        index=False,
+    )
+    return ljung_box
 
 def ajustar_e_prever_sarima(train: DataReader, datas_validacao: pd.DatetimeIndex) -> pd.DataFrame:
     """
@@ -42,6 +94,7 @@ def ajustar_e_prever_sarima(train: DataReader, datas_validacao: pd.DatetimeIndex
         )
         
         resultado = modelo.fit(disp=False)
+        diagnosticar_residuos(nome, resultado)
         
         # Prever o horizonte desejado
         yhat = resultado.forecast(steps=horizonte)

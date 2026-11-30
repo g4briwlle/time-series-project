@@ -11,9 +11,13 @@ Um modelo ARIMA tradicional $(p, d, q)$ regular tenta modelar a dependência ape
 
 | Série | SARIMA final $(p,d,q)(P,D,Q)_m$ | $d$ | $D$ | $m$ |
 |---|---|---:|---:|---:|
-| `store_total` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
-| `FOODS` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
-| `HOBBIES` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+| `store_total` | $(2,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+| `FOODS` | $(1,0,2)(1,1,1)_7$ | 0 | 1 | 7 |
+| `HOBBIES` | $(1,0,2)(0,1,1)_7$ | 0 | 1 | 7 |
+
+### Seleção sequencial dentro de blocos comparáveis
+
+Após fixar \(D=1\), a seleção foi feita em blocos separados por \(d\), de forma que AIC/BIC nunca cruzaram ordens de integração diferentes. Para \(d=0\), primeiro foram comparados \(P,Q\in\{0,1\}\) com \(p=q=1\); depois foram fixados o melhor \(P,Q\) e comparados \(p,q\in\{0,1,2\}\). Para \(d=1\), o mesmo processo foi executado em um bloco independente, sem comparar AIC/BIC com o bloco \(d=0\). A grade completa e o resumo por bloco estão em `part1/outputs/sarima_selection_grid.csv` e `part1/outputs/sarima_selection_summary.csv`. AIC e BIC escolheram as mesmas ordens em todas as séries.
 
 ### Sequência de identificação das diferenciações
 
@@ -26,19 +30,21 @@ Os testes executados com ADF (lag selecionado por AIC) e KPSS (`nlags="auto"`) e
 ### Séries `store_total` e `FOODS`
 As vendas de alimentos (*Foods*) representam a maior fatia do volume total da loja, o que faz com que a série `store_total` herde praticamente a mesma assinatura visual e de autocorrelação. Por isso, a mesma ordem foi ajustada para ambas.
 
-*   **Componente Sazonal $(P, D, Q)_7$**: Os picos nos *lags* sazonais (múltiplos de 7) no ACF têm um decaimento muito lento, indicando não-estacionariedade sazonal. Por isso, aplicamos uma diferença sazonal ($D=1$). No PACF, há um pico claro e isolado no *lag* 7, justificando um termo autorregressivo sazonal ($P=1$). Para suavizar o erro da diferenciação, incluímos um termo de média móvel sazonal ($Q=1$). Logo, a ordem sazonal escolhida é **$(1, 1, 1)_7$**.
-*   **Componente Não-Sazonal $(p, d, q)$**: Depois de fixar $D=1$, os testes ADF/KPSS no nível sazonalmente diferenciado não justificaram diferenciação regular adicional ($d=0$). O PACF regular corta abruptamente após os primeiros *lags*, sugerindo $p=1$. Adicionamos $q=1$ para lidar com a dependência de curto prazo remanescente.
-*   **Ordem Final**: $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$
+*   **Componente Sazonal $(P, D, Q)_7$**: Depois do diagnóstico sazonal que fixou $D=1$, a grade de $P,Q\in\{0,1\}$ foi comparada dentro do bloco $d=0$. FOODS e store_total selecionaram $(P,Q)=(1,1)$; HOBBIES selecionou $(P,Q)=(0,1)$.
+*   **Componente Não-Sazonal $(p, d, q)$**: Fixado $D=1$, os testes ADF/KPSS não justificaram diferenciação regular adicional ($d=0$). A grade de $p,q\in\{0,1,2\}$ selecionou $(p,q)=(2,1)$ para store_total e $(p,q)=(1,2)$ para FOODS e HOBBIES.
+*   **Ordens Finais**: store_total $\text{SARIMA}(2, 0, 1)(1, 1, 1)_7$; FOODS $\text{SARIMA}(1, 0, 2)(1, 1, 1)_7$.
 
 ### Série `HOBBIES`
 Esta categoria possui um comportamento estrutural mais ruidoso e uma quebra de patamar visível entre 2012 e 2013. O debate do grupo girou em torno de aplicar ou não a diferenciação não-sazonal ($d$).
 
 *   **Identificação não-sazonal**: Diferente de *Foods*, o ACF de *Hobbies* nos *lags* intra-semanais (1 a 6) cai para perto de zero de forma mais rápida. Após fixar $D=1$, os testes ADF/KPSS em $(1-B^7)y_t$ indicaram estacionariedade regular, portanto $d=0$.
 *   **Decisão**: A quebra de patamar não substitui o teste de raiz unitária. Como a série sazonalmente diferenciada passou simultaneamente no ADF e no KPSS, não foi aplicada diferenciação regular adicional.
-*   **Ordem Final**: $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$
+*   **Ordem Final**: $\text{SARIMA}(1, 0, 2)(1, 1, 1)_7$ para FOODS; $\text{SARIMA}(1, 0, 2)(0, 1, 1)_7$ para HOBBIES
 
 ---
 
 **Nota Técnica:** Como é comum na biblioteca `statsmodels` ao lidar com muitos anos de dados diários, os parâmetros `enforce_stationarity=False` e `enforce_invertibility=False` foram utilizados durante o `.fit()` para auxiliar a convergência do algoritmo de otimização matemática, garantindo que o modelo ajustasse a tempo e evitasse erros de *LinAlgError*.
 
-**Diagnóstico dos resíduos:** Para cada série ajustada com SARIMAX, a ACF foi calculada sobre os resíduos padronizados da amostra de treino. Em cada defasagem também foi aplicado o teste Ljung-Box em `lags=[7,14,21,28,35,40]`, ajustando os graus de liberdade para `p+q+P+Q=4`. Os gráficos estão em `part1/figures/residuos_sarima_acf_<serie>.png` e os resultados em `part1/outputs/ljung_box_sarima_<serie>.csv`. A hipótese nula de ausência de autocorrelação residual foi rejeitada com `p<0.05` em FOODS nas seis defasagens, em HOBBIES a partir da defasagem 14, e em store_total nas defasagens 28, 35 e 40. Isso indica que os ajustes atuais não eliminam totalmente toda a autocorrelação residual e que a especificação deve ser revisada antes de uso fora do horizonte validado.
+**Diagnóstico dos resíduos:** Para cada série ajustada com SARIMAX, a ACF foi calculada sobre os resíduos padronizados da amostra de treino. Em cada defasagem também foi aplicado o teste Ljung-Box em `lags=[7,14,21,28,35,40]`, ajustando os graus de liberdade ao número estimado de termos AR/MA, `p+q+P+Q`. Os gráficos estão em `part1/figures/residuos_sarima_acf_<serie>.png` e os resultados em `part1/outputs/ljung_box_sarima_<serie>.csv`.
+
+**Consolidação final:** `part1/outputs/sarima_model_consolidation.csv` reúne, por série, a ordem final, \(d,D,m\), AIC/BIC, os p-valores ADF/KPSS após diferenciação sazonal e o Ljung-Box no lag 40. Essa tabela é a referência única para reconciliar texto, código e resultados.

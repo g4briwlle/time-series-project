@@ -8,9 +8,9 @@ naive sazonal semanal (m = 7) e drift.
 
 | Série | Ordem SARIMA $(p,d,q)(P,D,Q)_7$ |
 |---|---|
-| FOODS | $(1,0,1)(1,1,1)_7$ |
-| HOBBIES | $(1,0,1)(1,1,1)_7$ |
-| store_total | $(1,0,1)(1,1,1)_7$ |
+| FOODS | $(1,0,2)(1,1,1)_7$ |
+| HOBBIES | $(1,0,2)(0,1,1)_7$ |
+| store_total | $(2,0,1)(1,1,1)_7$ |
 
 As diferenciações foram fixadas antes da seleção dos modelos:
 para todas as séries, $D=1$ foi identificado pelo diagnóstico sazonal
@@ -33,17 +33,17 @@ menores indicam melhor desempenho.
 | FOODS | Naive | 664,64 | 722,86 | 1,943 |
 | FOODS | Naive sazonal | 343,86 | 420,12 | 1,005 |
 | FOODS | Drift | 664,97 | 723,26 | 1,944 |
-| FOODS | **SARIMA** | **230,24** | **282,79** | **0,673** |
+| FOODS | **SARIMA** | **224,51** | **278,20** | **0,656** |
 | HOBBIES | Média | 110,99 | 141,31 | 1,216 |
 | HOBBIES | Naive | 169,04 | 204,73 | 1,851 |
 | HOBBIES | Naive sazonal | 102,25 | 146,65 | 1,120 |
 | HOBBIES | Drift | 170,30 | 205,90 | 1,865 |
-| HOBBIES | **SARIMA** | **78,47** | **95,08** | **0,859** |
+| HOBBIES | **SARIMA** | **75,74** | **95,87** | **0,829** |
 | store_total | Média | 813,89 | 1109,59 | 1,871 |
 | store_total | Naive | 862,75 | 966,63 | 1,983 |
 | store_total | Naive sazonal | 459,18 | 655,47 | 1,056 |
 | store_total | Drift | 863,28 | 966,76 | 1,984 |
-| store_total | **SARIMA** | **319,11** | **407,52** | **0,734** |
+| store_total | **SARIMA** | **340,36** | **448,70** | **0,782** |
 
 ## Conclusão
 
@@ -54,10 +54,10 @@ Entre os baselines, o naive sazonal semanal obteve o menor MAE e MASE
 em todas as séries. Esse resultado é coerente com a sazonalidade
 semanal observada no diagnóstico. Em HOBBIES, entretanto, a média
 apresentou o menor RMSE entre os baselines: 141,31, contra 146,65 do
-naive sazonal. Mesmo nesse caso, o SARIMA foi superior, com RMSE de 95,08.
+naive sazonal. Mesmo nesse caso, o SARIMA foi superior, com RMSE de 95,87.
 
 Em comparação com o naive sazonal, o SARIMA reduziu o MAE em
-aproximadamente 33,1% em FOODS, 23,3% em HOBBIES e 30,5% em store_total.
+aproximadamente 34,7% em FOODS, 25,9% em HOBBIES e 25,9% em store_total.
 Portanto, a maior complexidade do modelo trouxe ganhos nas três séries,
 com a maior redução relativa do MAE em FOODS.
 
@@ -73,12 +73,15 @@ O desempenho no holdout não foi avaliado nesta etapa.
 Os resíduos padronizados dos ajustes SARIMAX no conjunto de treino foram
 avaliados por ACF e pelo teste Ljung-Box. O Ljung-Box foi calculado nas
 defasagens 7, 14, 21, 28, 35 e 40, com ajuste de graus de liberdade para
-quatro parâmetros autorregressivos e de média móvel (p+q+P+Q=4).
+os termos autorregressivos e de média móvel estimados: FOODS 5, HOBBIES 4
+e store_total 5 (p+q+P+Q).
 Os gráficos e tabelas estão em `part1/figures/residuos_sarima_acf_*.png`
 e `part1/outputs/ljung_box_sarima_*.csv`.
+O registro consolidado único está em
+`part1/outputs/sarima_model_consolidation.csv`.
 
 | Série | p-valor Ljung-Box | Interpretação |
 |---|---|---|
-| FOODS | 0,0284 (lag 7); 0,000763 (lag 14); 0,00512 (lag 21) | Rejeita ausência de autocorrelação residual nas seis defasagens avaliadas |
-| HOBBIES | 0,378 (lag 7); 0,00976 (lag 14); 0,000495 (lag 21) | Passa no lag 7, mas rejeita a partir do lag 14 |
-| store_total | 0,138 (lag 7); 0,0949 (lag 14); 0,211 (lag 21) | Passa até o lag 21; rejeita nos lags 28, 35 e 40 |
+| FOODS | 0,311 (lag 7); 0,00536 (lag 14); 0,0184 (lag 21) | Passa no lag 7; rejeita a partir do lag 14 |
+| HOBBIES | 0,0277 (lag 7); 0,0112 (lag 14); 0,0452 (lag 21) | Rejeita ausência de autocorrelação residual nas seis defasagens |
+| store_total | 2,54e-16 (lag 7); 2,48e-14 (lag 14); 1,70e-12 (lag 21) | Rejeita ausência de autocorrelação residual nas seis defasagens |

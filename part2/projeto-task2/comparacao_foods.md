@@ -75,7 +75,7 @@ média dos valores absolutos dessas diferenças.
 | Modelo | MAE | RMSE | MASE |
 |---|---:|---:|---:|
 | Naive sazonal | 343,857 | 420,116 | 1,005172 |
-| SARIMA | 180,021 | 225,195 | 0,526243 |
+| SARIMA | 224,506 | 278,203 | 0,656280 |
 | Linear — Lasso, alpha=0,1 | 146.62063 | 177.570673 | 0.428605 |
 
 Na validação oficial, o modelo linear Lasso com alpha=0,1

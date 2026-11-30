@@ -10,9 +10,9 @@ from src.data.reader import DataReader, SERIES
 # Dicionário com as ordens finais identificadas para cada série
 # Formato: "nome_da_serie": ((p, d, q), (P, D, Q, m))
 SARIMA_ORDERS = {
-    "store_total": ((1, 0, 1), (1, 1, 1, 7)),
-    "FOODS":       ((1, 0, 1), (1, 1, 1, 7)),
-    "HOBBIES":     ((1, 0, 1), (1, 1, 1, 7)),
+    "store_total": ((2, 0, 1), (1, 1, 1, 7)),
+    "FOODS":       ((1, 0, 2), (1, 1, 1, 7)),
+    "HOBBIES":     ((1, 0, 2), (0, 1, 1, 7)),
 }
 
 OUTPUT_PATH = BASE_PATH / "outputs"

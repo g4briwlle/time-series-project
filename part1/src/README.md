@@ -63,7 +63,7 @@ h = len(valid.get_dates())
 
 modelo = SARIMAX(
     y_train,
-    order=(1, 1, 1),
+    order=(2, 0, 1),
     seasonal_order=(1, 1, 1, 7),
     enforce_stationarity=False,
     enforce_invertibility=False,
@@ -74,6 +74,14 @@ yhat = res.forecast(steps=h)
 yhat.index = valid.get_dates()
 print(yhat.head())
 ```
+
+As ordens finais consolidadas são:
+
+| Série | Ordem |
+|---|---|
+| `store_total` | $(2,0,1)(1,1,1)_7$ |
+| `FOODS` | $(1,0,2)(1,1,1)_7$ |
+| `HOBBIES` | $(1,0,2)(0,1,1)_7$ |
 
 Isso gera em `outputs/`:
 

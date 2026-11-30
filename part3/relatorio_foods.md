@@ -33,7 +33,7 @@ A configuração selecionada (**56 dias de histórico e 20 épocas**) foi retrei
 |---|---:|---:|---:|
 | **`lstm` (Rede)** | **126,59** | **155,01** | **0,370** |
 | `lasso` (Linear) | 146,62 | 177,57 | 0,429 |
-| `sarima` (Task 1) | 180,02 | 225,19 | 0,526 |
+| `sarima` (Task 1) | 224,51 | 278,20 | 0,656 |
 | `naive_semanal` | 343,86 | 420,12 | 1,005 |
 
 Escala MASE (naive sazonal in-sample): 342,09 unidades.
@@ -43,11 +43,11 @@ Escala MASE (naive sazonal in-sample): 342,09 unidades.
 | Modelo base | MAE do modelo | MAE da LSTM | Redução absoluta | Redução relativa |
 |---|---:|---:|---:|---:|
 | Naive semanal | 343,86 | **126,59** | −217,27 | **−63,2%** |
-| SARIMA | 230,24 | **126,59** | −103,65 | **−45,0%** |
+| SARIMA | 224,51 | **126,59** | −97,92 | **−43,6%** |
 | Lasso | 146,62 | **126,59** | −20,03 | **−13,7%** |
 
 - A rede reduziu o MAE em 13,7% ante o Lasso, capturando relações não lineares complexas entre o preço, calendário SNAP e a dinâmica diária da categoria FOODS.
-- Superou amplamente o SARIMA (−45,0%) e o Naive sazonal (−63,2%), demonstrando o impacto crucial das variáveis exógenas no horizonte estendido.
+- Superou amplamente o SARIMA (−43,6%) e o Naive sazonal (−63,2%), demonstrando o impacto crucial das variáveis exógenas no horizonte estendido.
 
 ## 6. Análise de erros e comportamento residual
 

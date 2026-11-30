@@ -43,11 +43,11 @@ Escala MASE (naive sazonal in-sample): 342,09 unidades.
 | Modelo base | MAE do modelo | MAE da LSTM | Redução absoluta | Redução relativa |
 |---|---:|---:|---:|---:|
 | Naive semanal | 343,86 | **126,59** | −217,27 | **−63,2%** |
-| SARIMA | 180,02 | **126,59** | −53,43 | **−29,7%** |
+| SARIMA | 230,24 | **126,59** | −103,65 | **−45,0%** |
 | Lasso | 146,62 | **126,59** | −20,03 | **−13,7%** |
 
 - A rede reduziu o MAE em 13,7% ante o Lasso, capturando relações não lineares complexas entre o preço, calendário SNAP e a dinâmica diária da categoria FOODS.
-- Superou amplamente o SARIMA (−29,7%) e o Naive sazonal (−63,2%), demonstrando o impacto crucial das variáveis exógenas no horizonte estendido.
+- Superou amplamente o SARIMA (−45,0%) e o Naive sazonal (−63,2%), demonstrando o impacto crucial das variáveis exógenas no horizonte estendido.
 
 ## 6. Análise de erros e comportamento residual
 

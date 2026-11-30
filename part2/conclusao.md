@@ -16,26 +16,26 @@ As linhas da Task 1 (quatro baselines e SARIMA) entram como foram entregues, e o
 | FOODS | Naive | 664,64 | 722,86 | 1,943 |
 | FOODS | Naive sazonal | 343,86 | 420,12 | 1,005 |
 | FOODS | Drift | 664,97 | 723,26 | 1,944 |
-| FOODS | SARIMA | 180,02 | 225,19 | 0,526 |
+| FOODS | SARIMA | 230,24 | 282,79 | 0,673 |
 | FOODS | Linear | 146,62 | 177,57 | 0,429 |
 | HOBBIES | Média | 110,99 | 141,31 | 1,216 |
 | HOBBIES | Naive | 169,04 | 204,73 | 1,851 |
 | HOBBIES | Naive sazonal | 102,25 | 146,65 | 1,120 |
 | HOBBIES | Drift | 170,30 | 205,90 | 1,865 |
-| HOBBIES | SARIMA | 75,77 | 96,15 | 0,830 |
+| HOBBIES | SARIMA | 78,47 | 95,08 | 0,859 |
 | HOBBIES | Linear | 83,58 | 101,31 | 0,915 |
 | store_total | Média | 813,89 | 1109,59 | 1,871 |
 | store_total | Naive | 862,75 | 966,63 | 1,983 |
 | store_total | Naive sazonal | 459,18 | 655,47 | 1,056 |
 | store_total | Drift | 863,28 | 966,76 | 1,984 |
-| store_total | SARIMA | 271,76 | 359,02 | 0,625 |
+| store_total | SARIMA | 319,11 | 407,52 | 0,734 |
 | store_total | Linear | 198,89 | 271,09 | 0,457 |
 
 ## Linear, naive sazonal e SARIMA
 
-- **FOODS:** o linear ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 146,62 contra 180,02 do SARIMA e 343,86 do naive sazonal; MASE de 0,429 contra 0,526 e 1,005.
-- **HOBBIES:** o linear (estratégia recursiva) bateu o naive sazonal nas três métricas (MAE de 83,58 contra 102,25; RMSE de 101,31 contra 146,65; MASE de 0,915 contra 1,120), mas perdeu para o SARIMA nas três (MAE de 83,58 contra 75,77; RMSE de 101,31 contra 96,15; MASE de 0,915 contra 0,830). A diferença para o SARIMA é de aproximadamente 10,3% em MAE. A estratégia direta (MAE 85,09) foi testada e descartada por ser pior que a recursiva.
-- **store_total:** o linear (mínimos quadrados, estratégia direta) ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 198,89 contra 271,76 do SARIMA e 459,18 do naive sazonal; MASE de 0,457 contra 0,625 e 1,056.
+- **FOODS:** o linear ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 146,62 contra 230,24 do SARIMA e 343,86 do naive sazonal; MASE de 0,429 contra 0,673 e 1,005.
+- **HOBBIES:** o linear (estratégia recursiva) bateu o naive sazonal nas três métricas (MAE de 83,58 contra 102,25; RMSE de 101,31 contra 146,65; MASE de 0,915 contra 1,120), mas perdeu para o SARIMA nas três (MAE de 83,58 contra 78,47; RMSE de 101,31 contra 95,08; MASE de 0,915 contra 0,859). A diferença para o SARIMA é de aproximadamente 6,5% em MAE. A estratégia direta (MAE 85,09) foi testada e descartada por ser pior que a recursiva.
+- **store_total:** o linear (mínimos quadrados, estratégia direta) ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 198,89 contra 319,11 do SARIMA e 459,18 do naive sazonal; MASE de 0,457 contra 0,734 e 1,056.
 - Nenhum linear entregue perdeu para o naive sazonal em alguma métrica, então não há série e métrica a citar. (Observação: em HOBBIES o linear entregue perde para o SARIMA, mas não para o naive sazonal — a frase exigida pelo enunciado se refere ao naive sazonal.)
 
 ## Resíduos na validação
@@ -67,9 +67,9 @@ MÉTRICAS:
 - Naive sazonal: MAE 102,25 | RMSE 146,65 | MASE 1,120
 - Linear Direto (testado, descartado): MAE 85,09 | RMSE 103,09 | MASE 0,932
 - Linear Recursivo (escolhido como o modelo linear): MAE 83,58 | RMSE 101,31 | MASE 0,915
-- SARIMA: MAE 75,77 | RMSE 96,15 | MASE 0,830
+- SARIMA: MAE 78,47 | RMSE 95,08 | MASE 0,859
 
-O linear recursivo bate o naive sazonal nas três métricas (MAE 18,3% menor, RMSE 30,9% menor, MASE 0,915 contra 1,120). Contra o SARIMA da Task 1, o linear recursivo perde nas três métricas (MAE 10,3% maior, RMSE 5,4% maior, MASE 0,915 contra 0,830). A escolha do recursivo sobre o direto se deve exclusivamente à melhor performance nas três métricas.
+O linear recursivo bate o naive sazonal nas três métricas (MAE 18,3% menor, RMSE 30,9% menor, MASE 0,915 contra 1,120). Contra o SARIMA da Task 1, o linear recursivo perde nas três métricas (MAE 6,5% maior, RMSE 6,6% maior, MASE 0,915 contra 0,859). A escolha do recursivo sobre o direto se deve exclusivamente à melhor performance nas três métricas.
 
 O motivo de usar regularização é que os lags (1, 7, 14, 21, 28) e as médias móveis (7 e 28 dias) são correlacionados entre si, e há covariáveis pouco úteis para HOBBIES (por exemplo, `snap_CA`, que é ligado a comida e tende a não afetar hobbies). A penalidade L1/L2 zera ou encolhe esses coeficientes automaticamente, sem corte manual, e reduz overfitting. Os melhores hiperparâmetros encontrados pelo 2NCV foram `alpha = [preencher]` e `l1_ratio = [preencher]` (ver saída do script).
 

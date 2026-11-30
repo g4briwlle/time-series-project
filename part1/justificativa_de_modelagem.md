@@ -11,23 +11,29 @@ Um modelo ARIMA tradicional $(p, d, q)$ regular tenta modelar a dependência ape
 
 | Série | SARIMA final $(p,d,q)(P,D,Q)_m$ | $d$ | $D$ | $m$ |
 |---|---|---:|---:|---:|
-| `store_total` | $(1,1,1)(1,1,1)_7$ | 1 | 1 | 7 |
-| `FOODS` | $(1,1,1)(1,1,1)_7$ | 1 | 1 | 7 |
-| `HOBBIES` | $(1,1,1)(1,1,1)_7$ | 1 | 1 | 7 |
+| `store_total` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+| `FOODS` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+| `HOBBIES` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+
+### Sequência de identificação das diferenciações
+
+Antes de qualquer comparação de modelo ou AIC/BIC, \(D\) foi identificado primeiro por diagnóstico sazonal com período \(m=7\). A decisão pré-declarada foi selecionar \(D=1\) quando a série em nível apresentou evidência de unidade sazonal ou o diagnóstico em \((1-B^7)y_t\) não confirmou estacionariedade pelas regras ADF/KPSS. Após fixar \(D\), foi testado \(d=0\) em \((1-B^7)^D y_t\); apenas se ADF rejeitou a estacionariedade ou KPSS rejeitou a hipótese nula de estacionariedade foi testado \(d=1\).
+
+Os testes executados com ADF (lag selecionado por AIC) e KPSS (`nlags="auto"`) estão registrados em `part1/outputs/differencing_diagnostics.csv`. Com \(\alpha=0.05\), as três séries apresentaram \(D=1\). Em seguida, a combinação ADF \(p<0.05\) e KPSS \(p\ge0.05\) em \((1-B^7)y_t\) levou a \(d=0\); não foi aplicada diferenciação regular adicional.
 
 ### Séries `store_total` e `FOODS`
 As vendas de alimentos (*Foods*) representam a maior fatia do volume total da loja, o que faz com que a série `store_total` herde praticamente a mesma assinatura visual e de autocorrelação. Por isso, a mesma ordem foi ajustada para ambas.
 
 *   **Componente Sazonal $(P, D, Q)_7$**: Os picos nos *lags* sazonais (múltiplos de 7) no ACF têm um decaimento muito lento, indicando não-estacionariedade sazonal. Por isso, aplicamos uma diferença sazonal ($D=1$). No PACF, há um pico claro e isolado no *lag* 7, justificando um termo autorregressivo sazonal ($P=1$). Para suavizar o erro da diferenciação, incluímos um termo de média móvel sazonal ($Q=1$). Logo, a ordem sazonal escolhida é **$(1, 1, 1)_7$**.
-*   **Componente Não-Sazonal $(p, d, q)$**: Ignorando os picos de 7 em 7, a base do gráfico ACF também decai lentamente nas primeiras defasagens, o que acusa uma não-estacionariedade na média geral. Corrigimos isso com uma diferença de primeira ordem ($d=1$). O PACF regular corta abruptamente após os primeiros *lags*, sugerindo $p=1$. Adicionamos $q=1$ para lidar com a dependência de curto prazo remanescente.
-*   **Ordem Final**: $\text{SARIMA}(1, 1, 1)(1, 1, 1)_7$
+*   **Componente Não-Sazonal $(p, d, q)$**: Depois de fixar $D=1$, os testes ADF/KPSS no nível sazonalmente diferenciado não justificaram diferenciação regular adicional ($d=0$). O PACF regular corta abruptamente após os primeiros *lags*, sugerindo $p=1$. Adicionamos $q=1$ para lidar com a dependência de curto prazo remanescente.
+*   **Ordem Final**: $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$
 
 ### Série `HOBBIES`
 Esta categoria possui um comportamento estrutural mais ruidoso e uma quebra de patamar visível entre 2012 e 2013. O debate do grupo girou em torno de aplicar ou não a diferenciação não-sazonal ($d$).
 
-*   **Candidato alternativo entre $d=0$ e $d=1$**: Diferente de *Foods*, o ACF de *Hobbies* nos *lags* intra-semanais (1 a 6) cai para perto de zero de forma mais rápida. Isso levou à avaliação do candidato $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$, assumindo que a série já fosse quase estacionária dentro das semanas. Devido à quebra de patamar histórico, esse candidato não foi adotado como modelo final.
-*   **Decisão**: Para blindar o modelo contra quebras estruturais e manter a consistência metodológica com as demais séries, optamos por forçar a primeira diferença ($d=1$). O componente sazonal manteve-se idêntico devido à presença confirmada dos picos semanais no ACF/PACF.
-*   **Ordem Final**: $\text{SARIMA}(1, 1, 1)(1, 1, 1)_7$
+*   **Identificação não-sazonal**: Diferente de *Foods*, o ACF de *Hobbies* nos *lags* intra-semanais (1 a 6) cai para perto de zero de forma mais rápida. Após fixar $D=1$, os testes ADF/KPSS em $(1-B^7)y_t$ indicaram estacionariedade regular, portanto $d=0$.
+*   **Decisão**: A quebra de patamar não substitui o teste de raiz unitária. Como a série sazonalmente diferenciada passou simultaneamente no ADF e no KPSS, não foi aplicada diferenciação regular adicional.
+*   **Ordem Final**: $\text{SARIMA}(1, 0, 1)(1, 1, 1)_7$
 
 ---
 

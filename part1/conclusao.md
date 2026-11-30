@@ -8,9 +8,14 @@ naive sazonal semanal (m = 7) e drift.
 
 | Série | Ordem SARIMA $(p,d,q)(P,D,Q)_7$ |
 |---|---|
-| FOODS | $(1,1,1)(1,1,1)_7$ |
-| HOBBIES | $(1,1,1)(1,1,1)_7$ |
-| store_total | $(1,1,1)(1,1,1)_7$ |
+| FOODS | $(1,0,1)(1,1,1)_7$ |
+| HOBBIES | $(1,0,1)(1,1,1)_7$ |
+| store_total | $(1,0,1)(1,1,1)_7$ |
+
+As diferenciações foram fixadas antes da seleção dos modelos:
+para todas as séries, $D=1$ foi identificado pelo diagnóstico sazonal
+e $d=0$ foi identificado pelos testes ADF/KPSS após a diferença sazonal.
+Os valores dos testes estão em `part1/outputs/differencing_diagnostics.csv`.
 
 As métricas utilizadas foram MAE, RMSE e MASE. Para cada série, o MASE
 utilizou a mesma escala: o MAE in-sample do naive sazonal semanal
@@ -25,17 +30,17 @@ menores indicam melhor desempenho.
 | FOODS | Naive | 664,64 | 722,86 | 1,943 |
 | FOODS | Naive sazonal | 343,86 | 420,12 | 1,005 |
 | FOODS | Drift | 664,97 | 723,26 | 1,944 |
-| FOODS | **SARIMA** | **180,02** | **225,19** | **0,526** |
+| FOODS | **SARIMA** | **230,24** | **282,79** | **0,673** |
 | HOBBIES | Média | 110,99 | 141,31 | 1,216 |
 | HOBBIES | Naive | 169,04 | 204,73 | 1,851 |
 | HOBBIES | Naive sazonal | 102,25 | 146,65 | 1,120 |
 | HOBBIES | Drift | 170,30 | 205,90 | 1,865 |
-| HOBBIES | **SARIMA** | **75,77** | **96,15** | **0,830** |
+| HOBBIES | **SARIMA** | **78,47** | **95,08** | **0,859** |
 | store_total | Média | 813,89 | 1109,59 | 1,871 |
 | store_total | Naive | 862,75 | 966,63 | 1,983 |
 | store_total | Naive sazonal | 459,18 | 655,47 | 1,056 |
 | store_total | Drift | 863,28 | 966,76 | 1,984 |
-| store_total | **SARIMA** | **271,76** | **359,02** | **0,625** |
+| store_total | **SARIMA** | **319,11** | **407,52** | **0,734** |
 
 ## Conclusão
 
@@ -46,10 +51,10 @@ Entre os baselines, o naive sazonal semanal obteve o menor MAE e MASE
 em todas as séries. Esse resultado é coerente com a sazonalidade
 semanal observada no diagnóstico. Em HOBBIES, entretanto, a média
 apresentou o menor RMSE entre os baselines: 141,31, contra 146,65 do
-naive sazonal. Mesmo nesse caso, o SARIMA foi superior, com RMSE de 96,15.
+naive sazonal. Mesmo nesse caso, o SARIMA foi superior, com RMSE de 95,08.
 
 Em comparação com o naive sazonal, o SARIMA reduziu o MAE em
-aproximadamente 47,6% em FOODS, 25,9% em HOBBIES e 40,8% em store_total.
+aproximadamente 33,1% em FOODS, 23,3% em HOBBIES e 30,5% em store_total.
 Portanto, a maior complexidade do modelo trouxe ganhos nas três séries,
 com a maior redução relativa do MAE em FOODS.
 

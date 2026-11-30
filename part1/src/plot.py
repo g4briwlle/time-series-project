@@ -10,9 +10,9 @@ except ImportError:
 SEASONAL_PERIOD = 7
 SEASONAL_DIFFERENCE = 1
 REGULAR_DIFFERENCES = {
-    "store_total": 1,
-    "FOODS": 1,
-    "HOBBIES": 1,
+    "store_total": 0,
+    "FOODS": 0,
+    "HOBBIES": 0,
 }
 
 

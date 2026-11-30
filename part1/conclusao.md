@@ -67,3 +67,18 @@ sazonal semanal calculada no treino de cada série.
 
 Os resultados favorecem o SARIMA para este horizonte de validação.
 O desempenho no holdout não foi avaliado nesta etapa.
+
+## Diagnóstico residual
+
+Os resíduos padronizados dos ajustes SARIMAX no conjunto de treino foram
+avaliados por ACF e pelo teste Ljung-Box. O Ljung-Box foi calculado nas
+defasagens 7, 14, 21, 28, 35 e 40, com ajuste de graus de liberdade para
+quatro parâmetros autorregressivos e de média móvel (p+q+P+Q=4).
+Os gráficos e tabelas estão em `part1/figures/residuos_sarima_acf_*.png`
+e `part1/outputs/ljung_box_sarima_*.csv`.
+
+| Série | p-valor Ljung-Box | Interpretação |
+|---|---|---|
+| FOODS | 0,0284 (lag 7); 0,000763 (lag 14); 0,00512 (lag 21) | Rejeita ausência de autocorrelação residual nas seis defasagens avaliadas |
+| HOBBIES | 0,378 (lag 7); 0,00976 (lag 14); 0,000495 (lag 21) | Passa no lag 7, mas rejeita a partir do lag 14 |
+| store_total | 0,138 (lag 7); 0,0949 (lag 14); 0,211 (lag 21) | Passa até o lag 21; rejeita nos lags 28, 35 e 40 |

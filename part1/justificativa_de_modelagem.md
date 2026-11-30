@@ -21,6 +21,8 @@ Antes de qualquer comparação de modelo ou AIC/BIC, \(D\) foi identificado prim
 
 Os testes executados com ADF (lag selecionado por AIC) e KPSS (`nlags="auto"`) estão registrados em `part1/outputs/differencing_diagnostics.csv`. Com \(\alpha=0.05\), as três séries apresentaram \(D=1\). Em seguida, a combinação ADF \(p<0.05\) e KPSS \(p\ge0.05\) em \((1-B^7)y_t\) levou a \(d=0\); não foi aplicada diferenciação regular adicional.
 
+**Regra pré-declarada de empate ou margem pequena:** uma margem pequena ocorre quando o p-valor ADF ou KPSS está a até \(0.02\) de \(\alpha=0.05\). A regra foi definida antes dos testes: para \(D\), desempate por evidência conjunta do lag sazonal 7 e de KPSS; manter \(D=1\) quando KPSS rejeita e o ACF no lag 7 é pelo menos \(0.50\). Para \(d\), após fixar \(D\), escolher \(d=0\) quando o modelo sem diferenciação regular passa nos dois testes; em caso de incerteza e empate, preferir o modelo mais parcimonioso \(d=0\). No HOBBIES o ADF em nível ficou próximo da fronteira (\(p=0.035\)), mas KPSS rejeitou a estacionariedade e o ACF no lag 7 foi \(0.525\); portanto, a regra manteve \(D=1\). A decisão de \(d=0\) não teve margem pequena: ADF e KPSS concordaram na estacionariedade depois de \((1-B^7)y_t\).
+
 ### Séries `store_total` e `FOODS`
 As vendas de alimentos (*Foods*) representam a maior fatia do volume total da loja, o que faz com que a série `store_total` herde praticamente a mesma assinatura visual e de autocorrelação. Por isso, a mesma ordem foi ajustada para ambas.
 

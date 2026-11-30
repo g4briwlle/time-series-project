@@ -16,6 +16,9 @@ As diferenciações foram fixadas antes da seleção dos modelos:
 para todas as séries, $D=1$ foi identificado pelo diagnóstico sazonal
 e $d=0$ foi identificado pelos testes ADF/KPSS após a diferença sazonal.
 Os valores dos testes estão em `part1/outputs/differencing_diagnostics.csv`.
+Em caso de margem pequena foi usada a regra pré-declarada descrita
+na justificativa de modelagem: manter \(D=1\) perante evidência
+sazonal conjunta e preferir o modelo mais parcimonioso em \(d\).
 
 As métricas utilizadas foram MAE, RMSE e MASE. Para cada série, o MASE
 utilizou a mesma escala: o MAE in-sample do naive sazonal semanal

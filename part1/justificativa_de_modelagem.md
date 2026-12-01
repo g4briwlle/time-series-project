@@ -13,9 +13,9 @@ Um modelo ARIMA tradicional $(p, d, q)$ regular tenta modelar a dependência ape
 
 | Série | SARIMA final $(p,d,q)(P,D,Q)_m$ (escopo #24) | $d$ | $D$ | $m$ |
 |---|---|---:|---:|---:|
-| `store_total` | $(2,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
-| `FOODS` | $(1,0,2)(1,1,1)_7$ | 0 | 1 | 7 |
-| `HOBBIES` | $(1,0,2)(0,1,1)_7$ | 0 | 1 | 7 |
+| `store_total` | $(1,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+| `FOODS` | $(2,0,1)(1,1,1)_7$ | 0 | 1 | 7 |
+| `HOBBIES` | $(2,0,1)(0,1,1)_7$ | 0 | 1 | 7 |
 
 ### Seleção sequencial dentro de blocos comparáveis
 

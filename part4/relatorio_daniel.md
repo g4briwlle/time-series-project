@@ -33,16 +33,16 @@ MAE 221,89, RMSE 291,66, MASE 0,510.
 | Modelo | MAE | RMSE | MASE |
 |---|---:|---:|---:|
 | naive_sazonal | 459,18 | 655,47 | 1,056 |
-| sarima | 340,36 | 448,70 | 0,782 |
+| sarima | 319,08 | 408,77 | 0,733 |
 | **rede (MLP recursivo)** | **221,89** | **291,66** | **0,510** |
 
 ### Comparação
 
-A rede supera o naive sazonal nas três métricas (−51,7% em MAE, −55,5% em RMSE, −51,7% em MASE) e supera também o SARIMA corrigido da Task 1, $(2,0,1)(1,1,1)_7$, nas três (−34,8% em MAE, −35,0% em RMSE, −34,8% em MASE). Não há série ou métrica em que a rede perca para o naive sazonal em `store_total`.
+A rede supera o naive sazonal nas três métricas (−51,7% em MAE, −55,5% em RMSE, −51,7% em MASE) e supera também o SARIMA corrigido da Task 1, $(1,0,1)(1,1,1)_7$, nas três (−30,5% em MAE, −28,6% em RMSE, −30,5% em MASE). Não há série ou métrica em que a rede perca para o naive sazonal em `store_total`.
 
 ### Forma do erro
 
-A razão RMSE/MAE é 1,31 para a rede, contra 1,43 no naive sazonal e 1,32 no SARIMA: a distribuição de erros da rede é parecida com a do SARIMA, com concentração moderada — há dias com erro acima da média, mas sem cauda extrema dominante.
+A razão RMSE/MAE é 1,31 para a rede, contra 1,43 no naive sazonal e 1,28 no SARIMA: a distribuição de erros da rede é parecida com a do SARIMA, com concentração moderada — há dias com erro acima da média, mas sem cauda extrema dominante.
 
 ### CV vs. validação
 

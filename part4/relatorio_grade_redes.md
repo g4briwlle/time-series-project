@@ -103,9 +103,9 @@ Resíduo = real − previsto (positivo quando a rede previu abaixo do real). As 
 
 | Série | Viés médio da rede | Viés médio do SARIMA | Dias abaixo do real | Ljung-Box (p), lag 7 e 14 |
 |---|---:|---:|---:|---|
-| FOODS | −47,9 | +173,3 | 13 de 28 | 0,88 e 0,55 |
-| HOBBIES | +11,2 | +37,7 | 16 de 28 | 0,31 e 0,06 |
-| store_total | +29,5 | +296,8 | 14 de 28 | 0,63 e 0,24 |
+| FOODS | −47,9 | +115,2 | 13 de 28 | 0,88 e 0,55 |
+| HOBBIES | +11,2 | +36,4 | 16 de 28 | 0,31 e 0,06 |
+| store_total | +29,5 | +256,4 | 14 de 28 | 0,63 e 0,24 |
 
 - **Viés:** a rede erra para os dois lados em proporções parecidas, e o viés médio é bem menor que o do SARIMA, que previu abaixo do real na maior parte dos dias nas três séries.
 - **Autocorrelação:** o Ljung-Box não rejeita a ausência de autocorrelação nos resíduos da rede no lag 7 em nenhuma série. Em HOBBIES, o p-valor no lag 14 (0,06) fica perto do limite. Com 28 resíduos o teste tem pouco poder, então isso é um indício, não uma garantia.

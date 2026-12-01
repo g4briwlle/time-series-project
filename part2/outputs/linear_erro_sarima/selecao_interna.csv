@@ -1,0 +1,4 @@
+series,modelo,mae_medio,cortes_validos,elegivel
+FOODS,erro_ar_sazonal,228.4823584146637,3,True
+HOBBIES,erro_ar_sazonal,64.41681340483068,3,True
+store_total,erro_ar_sazonal,297.6985216614202,3,True

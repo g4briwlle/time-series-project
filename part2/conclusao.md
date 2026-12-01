@@ -60,6 +60,46 @@ Nos três modelos, os p-valores ficaram abaixo de 0,05 em todos os horizontes ex
 
 Os valores registrados como zero resultam da precisão numérica utilizada no cálculo. O teste considera conjuntamente as autocorrelações até cada lag informado. Como os resíduos foram obtidos após ajuste e seleção dos modelos, os resultados são interpretados como diagnóstico exploratório.
 
+## Regressão com erros SARIMA
+
+Após identificar dependência temporal nos resíduos dos modelos lineares, foram avaliadas regressões com erros SARIMA usando `SARIMAX`, com calendário, SNAP, preço e indicadores de tipos de eventos em `exog`.
+
+Foram comparados OLS e dois modelos de erro: SARIMA (1,0,0)(1,0,0)₇ e SARIMA (0,0,1)(0,0,1)₇. Todos utilizaram as mesmas covariáveis e três cortes internos de 28 dias. A padronização foi ajustada dentro do treinamento de cada corte.
+
+O modelo com erros SARIMA (1,0,0)(1,0,0)₇ apresentou o menor MAE médio interno nas três séries.
+
+| Série | OLS — MAE interno | Erros SARIMA — MAE interno |
+|---|---:|---:|
+| FOODS | 259,130 | 228,482 |
+| HOBBIES | 64,798 | 64,417 |
+| store_total | 308,731 | 297,699 |
+
+Após a seleção interna e o reajuste com todo o treinamento, os resultados na validação oficial foram:
+
+| Série | MAE | RMSE | MASE |
+|---|---:|---:|---:|
+| FOODS | 141,233 | 178,719 | 0,412857 |
+| HOBBIES | 78,597 | 93,900 | 0,860796 |
+| store_total | 200,671 | 265,275 | 0,461294 |
+
+Essa comparação utiliza um conjunto próprio de covariáveis. A melhora interna sobre OLS refere-se à referência ajustada com essas mesmas entradas. A escolha do modelo de erro foi realizada exclusivamente dentro do treinamento.
+
+As previsões, métricas, resultados internos e diagnósticos dos resíduos estão em `part2/outputs/linear_erro_sarima/`.
+
+### Diagnóstico dos resíduos após o ajuste
+
+O teste de Ljung–Box aplicado aos resíduos da regressão com erros SARIMA apresentou:
+
+| Série | p-valor até lag 7 | p-valor até lag 14 | p-valor até lag 28 |
+|---|---:|---:|---:|
+| FOODS | 2,37 × 10⁻¹¹ | 1,42 × 10⁻³⁹ | 3,98 × 10⁻⁶⁹ |
+| HOBBIES | 1,20 × 10⁻¹⁹ | 4,85 × 10⁻⁴⁷ | 3,73 × 10⁻⁸⁷ |
+| store_total | 1,51 × 10⁻⁴ | 3,26 × 10⁻²⁵ | 9,78 × 10⁻⁴⁶ |
+
+Os resultados indicam dependência temporal remanescente nos resíduos das três séries. Embora o modelo com erros SARIMA tenha superado o OLS de mesmas covariáveis na seleção interna, as ordens testadas não eliminaram a autocorrelação residual.
+
+O diagnóstico é exploratório, pois utiliza resíduos obtidos após ajuste e seleção. Esta análise documenta a avaliação da extensão com erros SARIMA e sua limitação.
+
 ## Texto de cada série
 
 ### Série FOODS (Ximena)

@@ -1,3 +1,5 @@
+# sarima_selection.py
+
 import itertools
 import warnings
 
@@ -22,13 +24,13 @@ def fit_candidate(y: pd.Series, d: int, D: int, order: tuple, seasonal_order: tu
         y,
         order=(p, d, q),
         seasonal_order=(P, D, Q, SEASON),
-        enforce_stationarity=False,
-        enforce_invertibility=False,
+        enforce_stationarity=True,
+        enforce_invertibility=True,
     )
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            result = model.fit(disp=False, maxiter=200)
+            result = model.fit(disp=False, maxiter=1000)
         return {
             "aic": float(result.aic),
             "bic": float(result.bic),

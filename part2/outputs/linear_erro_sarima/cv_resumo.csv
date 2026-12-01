@@ -1,0 +1,10 @@
+series,modelo,mae_medio,cortes_validos,elegivel
+FOODS,erro_ar_sazonal,228.4823584146637,3,True
+FOODS,erro_ma_sazonal,242.6431483260072,3,True
+FOODS,ols_exog,259.13015254529216,3,True
+HOBBIES,erro_ar_sazonal,64.41681340483068,3,True
+HOBBIES,erro_ma_sazonal,64.67094239060226,3,True
+HOBBIES,ols_exog,64.79804772974619,3,True
+store_total,erro_ar_sazonal,297.6985216614202,3,True
+store_total,erro_ma_sazonal,299.37938149633584,3,True
+store_total,ols_exog,308.73108178433085,3,True

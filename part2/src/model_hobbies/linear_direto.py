@@ -2,10 +2,11 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
+
 try:
-    from .tuning import nested_cv, make_ridge
+    from .tuning import nested_cv, make_linear
 except ImportError:
-    from tuning import nested_cv, make_ridge
+    from tuning import nested_cv, make_linear
 
 DATA_DIR = Path("dados")
 SERIE = "HOBBIES"
@@ -16,7 +17,13 @@ VAL_END = pd.Timestamp("2016-04-24")
 HORIZONTE = 28
 LAGS = [1, 7, 14, 21, 28]
 TIPOS_EVENTO = ["Sporting", "Cultural", "National", "Religious"]
-GRID_RIDGE = {"alpha": [0.01, 0.1, 1.0, 10.0, 100.0]}
+GRID_LINEAR = { "alpha": [0.0, 0.01, 0.1, 1.0,
+        10.0,
+        100.0,
+        1000.0,
+        10000.0,
+    ]
+}
 
 
 def carregar_dados():
@@ -116,8 +123,8 @@ def main():
     X, y, feature_cols, df_lag = construir_dataset(train, cov, stats)
     print(f"Dataset: {len(X)} linhas | {len(feature_cols)} features")
 
-    best_params, _ = nested_cv(X, y, make_ridge, GRID_RIDGE, nome="linear")
-    modelo = make_ridge(**best_params); modelo.fit(X, y)
+    best_params, _ = nested_cv(X, y, make_linear, GRID_LINEAR, nome="linear")
+    modelo = make_linear(**best_params); modelo.fit(X, y)
     yhat, datas = prever_direto(modelo, feature_cols, df_lag, cov, stats)
     y_true = val.set_index("date").loc[datas, SERIE].to_numpy()
     m = calcular_metricas(y_true, yhat, train[SERIE].to_numpy())

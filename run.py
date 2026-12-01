@@ -105,6 +105,13 @@ def read_model_predictions() -> tuple[list[pd.DataFrame], list[str]]:
     """Lê os CSVs das Tasks 2, 3 e 4. O `modelo` do CSV tem que ser um dos nomes aceitos."""
     previsoes, faltas = [], []
     for classe, serie, caminho, aceitos in MODEL_PREDICTIONS:
+        if serie in {"FOODS", "HOBBIES"} and aceitos == {"arvore", "boosting"}:
+            selecionado = BASE_PATH / f"part3/outputs/previsoes_selecionadas_{serie}.csv"
+            recibo = BASE_PATH / f"part3/outputs/selecao_temporal_{serie}.json"
+            if selecionado.is_file():
+                if not recibo.is_file():
+                    raise ValueError(f"Seleção sem relatório auditável: {selecionado}")
+                caminho = selecionado
         if not caminho.is_file():
             faltas.append(f"{classe} em {serie}: {caminho.relative_to(BASE_PATH)}")
             continue

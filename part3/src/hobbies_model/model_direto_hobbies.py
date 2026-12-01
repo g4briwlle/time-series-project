@@ -80,10 +80,11 @@ def construir_dataset(train, cov):
     return out[feature_cols].to_numpy(), out["y"].to_numpy(), feature_cols, out, df
 
 
-def prever_direto(modelo, feature_cols, df, cov):
-    row = df[df["date"] == ORIGEM].iloc[0]
+def prever_direto(modelo, feature_cols, df, cov, origem=ORIGEM):
+    origem = pd.Timestamp(origem)
+    row = df[df["date"] == origem].iloc[0]
     base = _features_origem(row)
-    datas_alvo = pd.date_range(VAL_START, VAL_END, freq="D")
+    datas_alvo = pd.date_range(origem + pd.Timedelta(days=1), periods=HORIZONTE, freq="D")
     cov_alvo = cov.set_index("date").loc[datas_alvo]
     regs = []
     for h, data_alvo in enumerate(datas_alvo, start=1):
@@ -101,7 +102,15 @@ def calcular_metricas(y_true, yhat, y_train):
 
 
 def main():
-    print("--- DIRETO HOBBIES (com 2NCV) ---")
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from forecast_search import run_series
+    return run_series("HOBBIES")
+
+
+def main_historico():
+    """Reprodução histórica; não é a seleção temporal corrigida."""
+    print("--- DIRETO HOBBIES (histórico) ---")
     train, val, cov = carregar_dados()
     cov = preparar_covariaveis(cov)
     X, y, feature_cols, df_full, df_lag = construir_dataset(train, cov)

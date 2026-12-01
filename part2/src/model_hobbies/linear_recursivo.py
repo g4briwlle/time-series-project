@@ -8,6 +8,8 @@ try:
 except ImportError:
     from tuning import make_linear
 
+from part2.src.diagnostico_treino_linear import diagnosticar
+
 DATA_DIR = Path("dados")
 SERIE = "HOBBIES"
 PRECO_COL = "preco_HOBBIES"
@@ -101,6 +103,8 @@ def avaliar_corte_recursivo(treino, avaliacao, cov, alpha):
     modelo = make_linear(alpha=alpha)
     modelo.fit(X, y)
 
+
+
     datas = pd.DatetimeIndex(avaliacao["date"])
     previsoes, _ = prever_recursivo(
         modelo, treino, cov_preparadas, feature_cols, stats, datas_alvo=datas
@@ -185,9 +189,12 @@ def main():
     X, y, feature_cols = construir_dataset(train, cov, stats)
     print(f"Dataset: {len(X)} linhas | {len(feature_cols)} features")
 
+
     best_params = nested_cv_recursivo(train, cov, GRID_LINEAR["alpha"])
     modelo = make_linear(**best_params)
     modelo.fit(X, y)
+
+    diagnosticar("HOBBIES", y, modelo.predict(X), stats["y_std"])
     yhat, datas = prever_recursivo(modelo, train, cov, feature_cols, stats)
     y_true = val.set_index("date").loc[datas, SERIE].to_numpy()
     m = calcular_metricas(y_true, yhat, train[SERIE].to_numpy())

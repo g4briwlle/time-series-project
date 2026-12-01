@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import numpy as np
+from part2.src.diagnostico_treino_linear import diagnosticar
 
 #import para preparacao
 from sklearn.compose import ColumnTransformer
@@ -232,6 +233,7 @@ modelo_foods = Pipeline([
 ])
 
 modelo_foods.fit(X_treino, y_treino)
+diagnosticar("FOODS", y_treino, modelo_foods.predict(X_treino))
 
 print(f"\nModelo final treinado com {len(X_treino)} dias.")
 print(

@@ -103,8 +103,12 @@ Em store_total, portanto, o linear não perde para o naive sazonal nem para o SA
 
 ## Dados e features (Henzo)
 
-[tbd]
+O trabalho compara as séries diárias FOODS, HOBBIES e store_total. O treino termina em 27/03/2016 e a validação compreende os 28 dias de 28/03 a 24/04/2016. Os arquivos `dados/treino.csv`, `dados/validacao.csv` e `dados/holdout_datas.csv` devem ser idênticos aos splits da Task 1; `run.py` verifica essa condição antes da consolidação. O holdout não entra na seleção nem nas métricas desta seção.
+
+Cada modelo define sua própria matriz de atributos. Em HOBBIES, entram lags de 1, 7, 14, 21 e 28 dias, médias móveis de 7 e 28 dias e covariáveis de calendário, eventos, SNAP e preço. Em store_total, a especificação direta descrita acima usa lag de 28 dias, calendário, eventos, SNAP e preço. Transformações aprendidas, como padronização, devem ser ajustadas somente no treino de cada divisão temporal. Uma previsão recursiva usa suas próprias previsões para atualizar o histórico; não usa vendas observadas posteriores à origem. Preço e eventos futuros são covariáveis sob a hipótese de disponibilidade na origem, não autorização para usar vendas futuras.
 
 ## Organização dos arquivos
 
-[tbd] (Henzo)
+`part1/` reúne os splits, baselines, SARIMA e funções comuns de avaliação. `part2/` reúne os modelos lineares, relatórios, saídas e figuras. O consolidado lê FOODS em `part2/projeto-task2/linear_foods_model/previsoes_validacao_foods.csv`, HOBBIES em `part2/outputs/previsoes_linear_direto_HOBBIES.csv` e store_total em `part2/outputs/previsoes_linear_store_total.csv`. Esses são os caminhos efetivos de `run.py`; a descrição histórica de HOBBIES como recursivo nas seções anteriores não corresponde ao arquivo direto que o consolidado lê. Os resultados das duas estratégias não devem ser intercambiados sem regenerar as tabelas.
+
+Na raiz, `run.py` consolida os CSVs versionados em `previsoes_validacao.csv` e recalcula `metricas.csv`. Ele não treina os modelos. Verifica datas e previsões finitas, rejeita duplicatas e confere as métricas da Task 1 contra `part1/metricas.csv`. `part3/` acrescenta árvores e boosting e `part4/` reúne resultados e diagnósticos de redes. As figuras são geradas por scripts próprios; editar um relatório não regenera imagens.

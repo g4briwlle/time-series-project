@@ -74,9 +74,11 @@ def construir_dataset(train, cov):
     return out[feature_cols].to_numpy(), out[SERIE].to_numpy(), feature_cols
 
 
-def prever_recursivo(modelo, train, cov, feature_cols):
+def prever_recursivo(modelo, train, cov, feature_cols, origem=ORIGEM):
+    origem = pd.Timestamp(origem)
+    train = train.loc[train["date"] <= origem]
     y_hist = list(train[SERIE].to_numpy())
-    datas_alvo = pd.date_range(VAL_START, VAL_END, freq="D")
+    datas_alvo = pd.date_range(origem + pd.Timedelta(days=1), periods=28, freq="D")
     cov_alvo = cov.set_index("date").loc[datas_alvo]
     yhat = []
     for data_alvo in datas_alvo:
@@ -96,7 +98,15 @@ def calcular_metricas(y_true, yhat, y_train):
 
 
 def main():
-    print("--- RECURSIVO HOBBIES (com 2NCV) ---")
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from forecast_search import run_series
+    return run_series("HOBBIES")
+
+
+def main_historico():
+    """Reprodução histórica; não é a seleção temporal corrigida."""
+    print("--- RECURSIVO HOBBIES (histórico) ---")
     train, val, cov = carregar_dados()
     cov = preparar_covariaveis(cov)
     X, y, feature_cols = construir_dataset(train, cov)
@@ -123,4 +133,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from forecast_search import run_series
+    run_series("HOBBIES")

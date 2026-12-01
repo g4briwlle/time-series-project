@@ -20,7 +20,10 @@ def _expand_grid(param_grid):
 
 def make_ridge(**p):  return Ridge(**p)
 def make_rf(**p):     return RandomForestRegressor(random_state=42, n_jobs=-1, **p)
-def make_hgb(**p):    return HistGradientBoostingRegressor(random_state=42, verbose=0, **p)
+def make_hgb(**p):
+    # Evita holdout aleatório interno e torna max_iter um eixo efetivo da busca.
+    return HistGradientBoostingRegressor(random_state=42, verbose=0,
+                                         early_stopping=False, **p)
 
 
 def nested_cv(X, y, model_factory, param_grid,

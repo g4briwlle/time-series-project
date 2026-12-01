@@ -137,3 +137,39 @@ Esta seção descreve o uso do Claude (Anthropic) na parte do Kauan da Task 4. O
 ## Responsabilidade
 
 O Kauan se responsabiliza pelos commits da tabela e pelo que o Claude rascunhou para ele nesta Task. O escopo e as decisões foram do Kauan, e só entrou no repositório o que foi lido, rodado e conferido contra o `check_task2.py`.
+
+---
+
+# Correção final: grade de redes e consolidação (entrega de 30/11)
+
+Esta seção cobre a parte do Kauan na correção final: a grade única de redes das três séries (`part4/src/grade_redes.py`) e a consolidação da entrega (junção da correção do SARIMA com a main, tabelas e textos que dependiam do SARIMA antigo, `run.py` e README). As outras partes da correção são acrescentadas por quem as fez.
+
+## Ferramentas utilizadas
+
+- Claude Code (Anthropic): revisão do repositório contra a lista de correções, rascunho do script da grade de redes e dos trechos de texto que dependiam dos números novos.
+
+## Onde ajudou
+
+- **Revisão:** levantamento do que a lista de correções cobra da rede e da consolidação e do que já estava no repositório. O levantamento mostrou que cada série tinha uma arquitetura só, escolhida em cortes diferentes, e que a branch da correção do SARIMA tinha saído de uma versão anterior à consolidação da rede: o `run.py` dessa branch não gerava nenhuma linha `rede` (o check dava 6,5) e o `metricas.csv` conflitava com a main.
+- **Rede:** rascunho de `part4/src/grade_redes.py`: janelas de treino com alvo e padronização só até cada origem, as três arquiteturas (MLP, LSTM e GRU), o backtest nas quatro origens e as tabelas de escolha, que não têm métrica da validação.
+- **Consolidação:** atualização das tabelas e comparações que ainda citavam o SARIMA $(1,1,1)(1,1,1)_7$ (conclusão final, relatório de árvore e boosting de FOODS e relatório da rede de store_total), do README e do `run.py`.
+
+## O que a equipe decidiu
+
+- Uma grade só para as três séries, com uma arquitetura densa e duas sequenciais, e a regra de escolha (menor MAE médio nas origens), fixada antes de rodar.
+- As origens do backtest: as três janelas de 28 dias que terminam em 27/03/2016 e a janela do calendário da validação um ano antes, no lugar da janela que tem o Natal.
+- Manter as redes da Task 4 no repositório como histórico, fora de `metricas.csv`.
+
+## Exemplos de prompts (resumidos)
+
+- "Confira o repositório contra a lista de correções e aponte o que falta na rede e na consolidação final."
+- "Monte uma grade única de redes para as três séries, com mais de uma arquitetura e pelo menos uma sequencial, escolhendo pelo MAE médio em origens dentro do treino, sem ler a validação."
+- "Atualize as tabelas e os textos que ainda usam o SARIMA antigo e confira se o check continua passando."
+
+## Erros corrigidos
+
+- **Janela da origem somente leitura:** o rascunho do script passava ao `torch` a janela da origem como uma visão de `sliding_window_view`, que é somente leitura, e o `torch` avisou que escrever nesse tensor teria resultado indefinido. A janela passou a ser copiada antes de virar tensor.
+
+## Responsabilidade
+
+O Kauan se responsabiliza pela grade de redes e pela consolidação desta entrega. O desenho da grade (arquiteturas, eixos, origens e regra de escolha) foi fixado antes de rodar, e só entrou no repositório o que foi lido, executado e conferido contra o `check_task2.py`.

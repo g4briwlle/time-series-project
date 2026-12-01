@@ -3,9 +3,10 @@ Script final do projeto: gera previsoes_validacao.csv e metricas.csv na raiz.
 
     python run.py
 
-As previsões da Task 1 (quatro baselines e SARIMA) entram como foram entregues,
-em part1/. As previsões de cada modelo das Tasks 2, 3 e 4 (linear, árvore e rede) são os CSVs versionados
-que o autor de cada série gerou com o próprio script (ver a tabela do README).
+As previsões da Task 1 (quatro baselines e SARIMA) vêm de part1/outputs; o SARIMA é o da correção
+final, com a ordem escolhida em part1/src/sarima_selection.py. As previsões de cada modelo das Tasks 2,
+3 e 4 (linear, árvore e rede) são os CSVs versionados que cada script gerou (ver a tabela do README).
+A rede das três séries sai da grade única de part4/src/grade_redes.py.
 As métricas são sempre recalculadas aqui a partir do yhat, com a escala do MASE
 vinda do treino (MAE in-sample do naive sazonal, período 7).
 """
@@ -33,9 +34,8 @@ METRICS_PATH = BASE_PATH / "metricas.csv"
 
 PREDICTIONS_COLUMNS = ["date", "series", "modelo", "yhat"]
 
-# Task 1 como foi entregue: baselines e SARIMA. Não se refaz. Os CSVs de
-# part1/outputs são os que geraram part1/metricas.csv (part1/previsoes_validacao.csv
-# traz um SARIMA ajustado em outra instalação, com diferença de até 0,04 no yhat).
+# Task 1: baselines e SARIMA. Os CSVs de part1/outputs são os que geram part1/metricas.csv,
+# que traz o SARIMA da correção final (ordens em part1/outputs/sarima_model_consolidation.csv).
 TASK1_PREDICTIONS_PATHS = [
     PART1 / "outputs" / "previsoes_baselines.csv",
     PART1 / "outputs" / "previsoes_sarima.csv",
@@ -48,8 +48,9 @@ REDE = {"rede"}
 # (classe, série, CSV de previsões, nomes de modelo aceitos nesse CSV).
 # Em HOBBIES entra a estratégia direta; os arquivos `recursivo_` foram o teste da
 # outra estratégia e não entram. Um CSV que ainda não existe vira aviso no final.
-# Na rede, a estratégia de cada série sai da validação cruzada dentro do treino
-# (store_total: MLP recursivo; HOBBIES: LSTM recursiva; FOODS: LSTM com cabeças por horizonte).
+# Na rede, as três séries passam pela mesma grade (MLP, LSTM e GRU, com janela, unidades e épocas
+# variando) e cada uma fica com a configuração de menor MAE médio no backtest de quatro origens dentro
+# do treino (part4/src/grade_redes.py; escolha em part4/outputs/grade_redes/selecao_<serie>.csv).
 MODEL_PREDICTIONS = [
     ("linear", "FOODS", PART2 / "projeto-task2" / "linear_foods_model" / "previsoes_validacao_foods.csv", {"linear"}),
     ("linear", "HOBBIES", PART2 / "outputs" / "previsoes_linear_direto_HOBBIES.csv", {"linear"}),
@@ -58,9 +59,9 @@ MODEL_PREDICTIONS = [
     ("arvore", "HOBBIES", PART3 / "outputs" / "previsoes_direto_HOBBIES.csv", ARVORE),
     ("arvore", "store_total", PART3 / "outputs" / "previsoes_arvore_store_total.csv", {"arvore"}),
     ("arvore", "store_total", PART3 / "outputs" / "previsoes_boosting_store_total.csv", {"boosting"}),
-    ("rede", "FOODS", PART3 / "src" / "rede_foods" / "previsoes_validacao_foods.csv", REDE),
-    ("rede", "HOBBIES", PART4 / "outputs" / "previsoes_rede_HOBBIES.csv", REDE),
-    ("rede", "store_total", PART4 / "outputs" / "previsoes_rede_store_total.csv", REDE),
+    ("rede", "FOODS", PART4 / "outputs" / "grade_redes" / "previsoes_rede_FOODS.csv", REDE),
+    ("rede", "HOBBIES", PART4 / "outputs" / "grade_redes" / "previsoes_rede_HOBBIES.csv", REDE),
+    ("rede", "store_total", PART4 / "outputs" / "grade_redes" / "previsoes_rede_store_total.csv", REDE),
 ]
 
 

@@ -37,13 +37,13 @@ O script foi reexecutado a partir de `dados/` e reproduz os CSVs versionados (di
 | Modelo | MAE | RMSE | MASE | MAE da árvore | MAE do boosting |
 |---|---:|---:|---:|---:|---:|
 | `naive_sazonal` | 343,86 | 420,12 | 1,005 | −43,0% | −46,1% |
-| `sarima` | 180,02 | 225,19 | 0,526 | +8,9% | +2,9% |
+| `sarima` | 224,51 | 278,20 | 0,656 | −12,7% | −17,5% |
 | `linear` | 146,62 | 177,57 | 0,429 | +33,7% | +26,3% |
-| `rede` | 126,65 | 155,06 | 0,370 | +54,7% | +46,3% |
+| `rede` | 142,88 | 183,40 | 0,418 | +37,2% | +29,6% |
 
 - **Naive sazonal**: as duas classes ganham nas três métricas (MAE 43% e 46% menor).
-- **SARIMA**: as duas **perdem** nas três métricas. Em MAE a árvore fica 8,9% pior e o boosting 2,9% pior. O SARIMA usa só a história da série, e as árvores, com as covariáveis, não superam essa barra em FOODS.
-- **Linear e rede**: as duas perdem para os dois. Na ordem do MASE: rede 0,370, linear 0,429, SARIMA 0,526, boosting 0,541, árvore 0,573 e naive sazonal 1,005.
+- **SARIMA**: com a ordem corrigida da Task 1, $(1,0,2)(1,1,1)_7$, as duas **ganham** nas três métricas. Em MAE a árvore fica 12,7% melhor e o boosting 17,5% melhor. Na versão anterior deste relatório as duas perdiam para o SARIMA $(1,1,1)(1,1,1)_7$ (MAE 180,02); a mudança veio do SARIMA, não das árvores.
+- **Linear e rede**: as duas perdem para os dois. Na ordem do MASE: rede 0,418, linear 0,429, boosting 0,541, árvore 0,573, SARIMA 0,656 e naive sazonal 1,005. A rede é a da grade única da correção final ([part4/relatorio_grade_redes.md](../part4/relatorio_grade_redes.md)).
 
 ## 5. Análise de erros e comportamento residual
 
@@ -67,4 +67,4 @@ A escala também muda: FOODS vende cerca de 3.000 unidades por dia na validaçã
 
 ## 7. Conclusão
 
-Em FOODS, árvore e boosting ficam bem abaixo do naive sazonal, mas atrás do SARIMA, do linear e da rede, e o boosting (MASE 0,541) é melhor que a árvore (0,573). Como os hiperparâmetros não foram buscados, parte da distância para os outros modelos pode vir desse ajuste, e uma validação cruzada temporal como a de store_total (`part3/outputs/cv_store_total.csv`) é o próximo passo natural. Essa busca não foi feita nesta entrega.
+Em FOODS, árvore e boosting ficam bem abaixo do naive sazonal e à frente do SARIMA corrigido, mas atrás do linear e da rede, e o boosting (MASE 0,541) é melhor que a árvore (0,573). Como os hiperparâmetros não foram buscados, parte da distância para os outros modelos pode vir desse ajuste, e uma validação cruzada temporal como a de store_total (`part3/outputs/cv_store_total.csv`) é o próximo passo natural. Essa busca não foi feita nesta entrega.

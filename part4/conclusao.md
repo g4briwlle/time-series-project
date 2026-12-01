@@ -34,7 +34,7 @@ Nesta versão mudaram duas linhas em relação à entrega de 15/11:
 | `arvore` | 72,97 | 94,89 | 0,799 | −28,6% | −3,6% |
 | `boosting` | 75,47 | 95,09 | 0,827 | −26,2% | −0,3% |
 | `sarima` | 75,73 | 95,19 | 0,829 | −25,9% |  |
-| `linear` | 85,09 | 103,09 | 0,932 | −16,8% | +12,4% |
+| `linear` | 84,96 | 106,37 | 0,930 | −16,9% | +12,2% |
 | `naive_sazonal` | 102,25 | 146,65 | 1,120 |  |  |
 
 ### store_total
@@ -51,7 +51,7 @@ Nesta versão mudaram duas linhas em relação à entrega de 15/11:
 ## Linear, árvore, rede, naive sazonal e SARIMA
 
 - **Naive sazonal:** nenhum dos modelos das tabelas perde para ele, em nenhuma série e em nenhuma das três métricas. A rede é a que mais se afasta dele em FOODS (MAE 58,4% menor) e em HOBBIES (31,8% menor), e o boosting em store_total (62,3% menor).
-- **SARIMA:** em FOODS, a rede e o linear ganham dele nas três métricas, e as duas classes de árvore perdem nas três (MAE 7,4% maior na árvore e 1,5% no boosting). Em store_total todas as classes ganham dele nas três métricas, a árvore por pouco (MAE 3,1% menor). Em HOBBIES, a rede, a árvore e o boosting ganham nas três métricas, o boosting por muito pouco (MAE 75,47 contra 75,73, MASE 0,827 contra 0,829); o linear é o único que perde, nas três (MAE 12,4% maior).
+- **SARIMA:** em FOODS, a rede e o linear ganham dele nas três métricas, e as duas classes de árvore perdem nas três (MAE 7,4% maior na árvore e 1,5% no boosting). Em store_total todas as classes ganham dele nas três métricas, a árvore por pouco (MAE 3,1% menor). Em HOBBIES, a rede, a árvore e o boosting ganham nas três métricas, o boosting por muito pouco (MAE 75,47 contra 75,73, MASE 0,827 contra 0,829); o linear é o único que perde, nas três (MAE 12,2% maior).
 - **Melhor modelo por série:** a rede em FOODS (MASE 0,418), com o linear logo atrás (0,429); a rede em HOBBIES (0,764), seguida da árvore (0,799); o boosting em store_total (0,398), com a rede em segundo (0,424).
 - **O que muda de série para série:** em FOODS a rede e o linear ficam à frente do SARIMA, e as duas classes de árvore ficam atrás dele. Em store_total o boosting fica à frente de todos, a rede e o linear vêm em seguida, e a árvore única (MASE 0,711) fica pouco à frente do SARIMA (0,733). Em HOBBIES todos os MASE ficam entre 0,76 e 0,93, mais perto do naive sazonal (1,120) do que nas outras séries.
 - **Ressalva:** é uma única janela de 28 dias, com quatro repetições de cada dia da semana. Diferenças pequenas não bastam para afirmar uma ordem: em FOODS a rede tem MAE 2,6% menor que o linear, mas RMSE maior (183,40 contra 177,57), e em HOBBIES o boosting fica a 0,3% do SARIMA no MAE.

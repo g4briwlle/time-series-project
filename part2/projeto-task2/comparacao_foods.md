@@ -75,7 +75,7 @@ média dos valores absolutos dessas diferenças.
 | Modelo | MAE | RMSE | MASE |
 |---|---:|---:|---:|
 | Naive sazonal | 343,857 | 420,116 | 1,005172 |
-| SARIMA | 224,506 | 278,203 | 0,656280 |
+| SARIMA | 182,500 | 228,107 | 0,533489 |
 | Linear — Lasso, alpha=0,1 | 146.62063 | 177.570673 | 0.428605 |
 
 Na validação oficial, o modelo linear Lasso com alpha=0,1
@@ -83,7 +83,7 @@ apresentou os menores erros nas três métricas: MAE de 146,621,
 RMSE de 177,571 e MASE de 0,428605.
 
 Em comparação com o naive sazonal, o MAE caiu aproximadamente
-57,4%. Em relação ao SARIMA, a redução foi de 18,6%.
+57,4%. Em relação ao SARIMA, a redução foi de 19,7%.
 O Lasso também superou ambos em RMSE e MASE, não perdendo
 para o naive sazonal em nenhuma das métricas avaliadas.
 

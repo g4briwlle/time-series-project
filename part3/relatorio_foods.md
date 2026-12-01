@@ -1,5 +1,7 @@
 # Rede Neural na série FOODS (Task 2)
 
+> **Correção final (30/11).** Este relatório descreve a rede entregue na Task 4. Na correção final, a `rede` publicada em `metricas.csv` sai da grade única das três séries (`part4/src/grade_redes.py`), descrita em [part4/relatorio_grade_redes.md](../part4/relatorio_grade_redes.md). O texto abaixo continua valendo para o modelo da Task 4.
+
 ## 1. Configuração
 
 - **Série ajustada sozinha**: FOODS (loja Walmart CA_1).
@@ -33,7 +35,7 @@ A configuração selecionada (**56 dias de histórico e 20 épocas**) foi retrei
 |---|---:|---:|---:|
 | **`lstm` (Rede)** | **126,59** | **155,01** | **0,370** |
 | `lasso` (Linear) | 146,62 | 177,57 | 0,429 |
-| `sarima` (Task 1) | 224,51 | 278,20 | 0,656 |
+| `sarima` (Task 1) | 182,50 | 228,11 | 0,533 |
 | `naive_semanal` | 343,86 | 420,12 | 1,005 |
 
 Escala MASE (naive sazonal in-sample): 342,09 unidades.
@@ -43,11 +45,11 @@ Escala MASE (naive sazonal in-sample): 342,09 unidades.
 | Modelo base | MAE do modelo | MAE da LSTM | Redução absoluta | Redução relativa |
 |---|---:|---:|---:|---:|
 | Naive semanal | 343,86 | **126,59** | −217,27 | **−63,2%** |
-| SARIMA | 224,51 | **126,59** | −97,92 | **−43,6%** |
+| SARIMA | 182,50 | **126,59** | −55,91 | **−30,6%** |
 | Lasso | 146,62 | **126,59** | −20,03 | **−13,7%** |
 
 - A rede reduziu o MAE em 13,7% ante o Lasso, capturando relações não lineares complexas entre o preço, calendário SNAP e a dinâmica diária da categoria FOODS.
-- Superou amplamente o SARIMA (−43,6%) e o Naive sazonal (−63,2%), demonstrando o impacto crucial das variáveis exógenas no horizonte estendido.
+- Superou amplamente o SARIMA (−30,6%) e o Naive sazonal (−63,2%), demonstrando o impacto crucial das variáveis exógenas no horizonte estendido.
 
 ## 6. Análise de erros e comportamento residual
 

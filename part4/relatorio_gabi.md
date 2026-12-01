@@ -1,6 +1,6 @@
 # Conclusão e Análise de Resultados - Task 2 (Séries Temporais)
 
-
+> **Correção final (30/11).** Este relatório descreve a rede entregue na Task 4. Na correção final, a `rede` publicada em `metricas.csv` sai da grade única das três séries (`part4/src/grade_redes.py`), descrita em [part4/relatorio_grade_redes.md](relatorio_grade_redes.md). O texto abaixo continua valendo para o modelo da Task 4.
 
 ## 1. Estratégia de Modelagem e Features
 

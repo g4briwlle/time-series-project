@@ -1,4 +1,4 @@
-# Conclusão de comparação dos modelos (Task 4, entrega de 15/11)
+# Conclusão de comparação dos modelos (correção final, 30/11)
 
 ## Como as métricas foram calculadas
 
@@ -8,63 +8,76 @@ A escala do MASE é o MAE in-sample do naive sazonal semanal (período 7) no tre
 
 As tabelas trazem as três classes (`linear`, `arvore` ou `boosting`, e `rede`) com o naive sazonal e o SARIMA da Task 1. Média, naive de um passo e drift continuam em `metricas.csv`. Cada tabela está ordenada pelo MASE.
 
+Nesta versão mudaram duas linhas em relação à entrega de 15/11:
+
+- **SARIMA:** é o da correção final, com as ordens escolhidas por AIC/BIC dentro de blocos com a mesma diferenciação ($d$ e $D$ fixados antes por ADF/KPSS e diagnóstico sazonal) e ajustado com as restrições de estacionariedade e invertibilidade ligadas: $(2,0,1)(1,1,1)_7$ em FOODS, $(2,0,1)(0,1,1)_7$ em HOBBIES e $(1,0,1)(1,1,1)_7$ em store_total. Ver [part1/justificativa_de_modelagem.md](../part1/justificativa_de_modelagem.md).
+- **Rede:** as três séries passaram pela mesma grade (MLP, LSTM e GRU, com janela, unidades e épocas variando), e cada uma ficou com a configuração de menor MAE médio no backtest de quatro origens dentro do treino. Ver [relatorio_grade_redes.md](relatorio_grade_redes.md).
+
 ## Resultados na validação
 
 ### FOODS
 
 | Modelo | MAE | RMSE | MASE | MAE vs naive sazonal | MAE vs SARIMA |
 |---|---:|---:|---:|---:|---:|
-| `rede` | 126,65 | 155,06 | 0,370 | −63,2% | −29,6% |
-| `linear` | 146,62 | 177,57 | 0,429 | −57,4% | −18,6% |
-| `sarima` | 180,02 | 225,19 | 0,526 | −47,6% |  |
-| `boosting` | 185,24 | 235,57 | 0,541 | −46,1% | +2,9% |
-| `arvore` | 195,98 | 255,66 | 0,573 | −43,0% | +8,9% |
+| `rede` | 142,88 | 183,40 | 0,418 | −58,4% | −21,7% |
+| `linear` | 146,62 | 177,57 | 0,429 | −57,4% | −19,7% |
+| `sarima` | 182,50 | 228,11 | 0,533 | −46,9% |  |
+| `boosting` | 185,24 | 235,57 | 0,541 | −46,1% | +1,5% |
+| `arvore` | 195,98 | 255,66 | 0,573 | −43,0% | +7,4% |
 | `naive_sazonal` | 343,86 | 420,12 | 1,005 |  |  |
 
 ### HOBBIES
 
 | Modelo | MAE | RMSE | MASE | MAE vs naive sazonal | MAE vs SARIMA |
 |---|---:|---:|---:|---:|---:|
-| `arvore` | 72,97 | 94,89 | 0,799 | −28,6% | −7,0% |
-| `rede` | 75,12 | 96,20 | 0,823 | −26,5% | −4,3% |
-| `boosting` | 75,47 | 95,09 | 0,827 | −26,2% | −3,8% |
-| `sarima` | 78,47 | 95,08 | 0,859 | −23,3% |  |
-| `linear` | 85,09 | 103,09 | 0,932 | −16,8% | +8,4% |
+| `rede` | 69,75 | 84,25 | 0,764 | −31,8% | −7,9% |
+| `arvore` | 72,97 | 94,89 | 0,799 | −28,6% | −3,6% |
+| `boosting` | 75,47 | 95,09 | 0,827 | −26,2% | −0,3% |
+| `sarima` | 75,73 | 95,19 | 0,829 | −25,9% |  |
+| `linear` | 85,09 | 103,09 | 0,932 | −16,8% | +12,4% |
 | `naive_sazonal` | 102,25 | 146,65 | 1,120 |  |  |
 
 ### store_total
 
 | Modelo | MAE | RMSE | MASE | MAE vs naive sazonal | MAE vs SARIMA |
 |---|---:|---:|---:|---:|---:|
-| `boosting` | 173,06 | 225,11 | 0,398 | −62,3% | −36,3% |
-| `linear` | 198,89 | 271,09 | 0,457 | −56,7% | −26,8% |
-| `rede` | 221,89 | 291,66 | 0,510 | −51,7% | −18,4% |
-| `sarima` | 271,76 | 359,02 | 0,625 | −40,8% |  |
-| `arvore` | 309,29 | 395,36 | 0,711 | −32,6% | +13,8% |
+| `boosting` | 173,06 | 225,11 | 0,398 | −62,3% | −45,8% |
+| `rede` | 184,54 | 228,52 | 0,424 | −59,8% | −42,2% |
+| `linear` | 198,89 | 271,09 | 0,457 | −56,7% | −37,7% |
+| `arvore` | 309,29 | 395,36 | 0,711 | −32,6% | −3,1% |
+| `sarima` | 319,08 | 408,77 | 0,733 | −30,5% |  |
 | `naive_sazonal` | 459,18 | 655,47 | 1,056 |  |  |
 
 ## Linear, árvore, rede, naive sazonal e SARIMA
 
-- **Naive sazonal:** nenhum dos modelos das tabelas perde para ele, em nenhuma série e em nenhuma das três métricas. A rede é a que mais se afasta dele em FOODS (MAE 63,2% menor) o boosting em store_total (62,3% menor) e a árvore em HOBBIES (28,6% menor).
-- **SARIMA:** a rede ganha dele no MAE e no MASE nas três séries: FOODS (MAE 29,6% menor), store_total (18,4% menor) e HOBBIES (4,3% menor). Em HOBBIES ela perde no RMSE, por 1,12 (96,20 contra 95,08). Perdem para o SARIMA, nas três métricas, a árvore e o boosting em FOODS (MAE 8,9% e 2,9% maior), o linear em HOBBIES (8,4% maior) e a árvore em store_total (13,8% maior). Em HOBBIES o boosting perde só no RMSE, por 0,01 (95,09 contra 95,08).
-- **Melhor modelo por série:** na rede de FOODS (MASE 0,370), no boosting em store_total (0,398) e na árvore em HOBBIES (0,799), com a rede em segundo lugar (0,823).
-- **O que muda de série para série:** em FOODS a rede e o linear ficam à frente do SARIMA, e as duas classes de árvore ficam atrás. Em store_total o boosting fica à frente de todos, a rede (MASE 0,510) fica entre o linear e o SARIMA e a árvore única (0,711) fica atrás do SARIMA. Em HOBBIES todos os MASE ficam entre 0,80 e 0,93 (a rede em 0,823), mais perto do naive sazonal (1,120) do que nas outras séries.
-- **Ressalva:** é uma única janela de 28 dias, com quatro repetições de cada dia da semana. Diferenças pequenas, como o boosting contra o SARIMA em FOODS (2,9% no MAE), não bastam para afirmar uma ordem.
+- **Naive sazonal:** nenhum dos modelos das tabelas perde para ele, em nenhuma série e em nenhuma das três métricas. A rede é a que mais se afasta dele em FOODS (MAE 58,4% menor) e em HOBBIES (31,8% menor), e o boosting em store_total (62,3% menor).
+- **SARIMA:** em FOODS, a rede e o linear ganham dele nas três métricas, e as duas classes de árvore perdem nas três (MAE 7,4% maior na árvore e 1,5% no boosting). Em store_total todas as classes ganham dele nas três métricas, a árvore por pouco (MAE 3,1% menor). Em HOBBIES, a rede, a árvore e o boosting ganham nas três métricas, o boosting por muito pouco (MAE 75,47 contra 75,73, MASE 0,827 contra 0,829); o linear é o único que perde, nas três (MAE 12,4% maior).
+- **Melhor modelo por série:** a rede em FOODS (MASE 0,418), com o linear logo atrás (0,429); a rede em HOBBIES (0,764), seguida da árvore (0,799); o boosting em store_total (0,398), com a rede em segundo (0,424).
+- **O que muda de série para série:** em FOODS a rede e o linear ficam à frente do SARIMA, e as duas classes de árvore ficam atrás dele. Em store_total o boosting fica à frente de todos, a rede e o linear vêm em seguida, e a árvore única (MASE 0,711) fica pouco à frente do SARIMA (0,733). Em HOBBIES todos os MASE ficam entre 0,76 e 0,93, mais perto do naive sazonal (1,120) do que nas outras séries.
+- **Ressalva:** é uma única janela de 28 dias, com quatro repetições de cada dia da semana. Diferenças pequenas não bastam para afirmar uma ordem: em FOODS a rede tem MAE 2,6% menor que o linear, mas RMSE maior (183,40 contra 177,57), e em HOBBIES o boosting fica a 0,3% do SARIMA no MAE.
 
 ## A rede em cada série
 
-- **FOODS:** LSTM com cabeças densas por horizonte, que prevê os 28 dias de uma vez, com 56 dias de histórico e 20 épocas, escolhidos em três cortes internos que terminam antes da origem. Texto em [part3/relatorio_foods.md](../part3/relatorio_foods.md).
-- **store_total:** MLP recursivo de uma camada oculta de 32 neurônios, escolhido pela validação cruzada dentro do treino (MASE de CV 0,7399). Texto em [part4/relatorio_daniel.md](relatorio_daniel.md).
-- **HOBBIES:** LSTM recursiva de uma camada com 16 unidades e janela de 7 dias, escolhida por validação cruzada com quatro dobras (MASE de CV 0,7336). Texto em [part4/relatorio_gabi.md](relatorio_gabi.md).
+A rede de cada série saiu da mesma grade e da mesma regra: a configuração de menor MAE médio nas quatro origens do backtest (29/03/2015, 03/01/2016, 31/01/2016 e 28/02/2016, todas com a janela de 28 dias terminando até 27/03/2016). A validação não entrou na escolha.
+
+| Série | Arquitetura escolhida | Janela | Unidades | Épocas | MAE médio no backtest |
+|---|---|---:|---:|---:|---:|
+| FOODS | LSTM | 28 | 32 | 30 | 205,98 |
+| HOBBIES | GRU | 28 | 64 | 60 | 62,20 |
+| store_total | MLP | 56 | 64 | 60 | 303,62 |
+
+Em cada série a segunda arquitetura fica de 1,3% a 1,5% atrás no MAE médio do backtest, e a melhor arquitetura muda de origem para origem (detalhe em [relatorio_grade_redes.md](relatorio_grade_redes.md)). Em relação à rede da Task 4, o MAE da validação caiu em HOBBIES (75,12 para 69,75) e em store_total (221,89 para 184,54) e subiu em FOODS (126,65 para 142,88). A rede de FOODS não volta para a LSTM da Task 4 por causa disso: trocar a arquitetura pelo MAE destes 28 dias seria escolher pela validação.
 
 ## Texto de cada série
 
 | Série | Linear | Árvore e boosting | Rede |
 |---|---|---|---|
-| FOODS | [part2/conclusao.md](../part2/conclusao.md) | [part3/relatorio_kauan.md](../part3/relatorio_kauan.md) | [part3/relatorio_foods.md](../part3/relatorio_foods.md) |
-| HOBBIES | [part2/conclusao.md](../part2/conclusao.md) | [part3/relatorio_gabi.md](../part3/relatorio_gabi.md) | [part4/relatorio_gabi.md](relatorio_gabi.md) |
-| store_total | [part2/conclusao.md](../part2/conclusao.md) | [part3/report_daniel.md](../part3/report_daniel.md) | [part4/relatorio_daniel.md](relatorio_daniel.md) |
+| FOODS | [part2/conclusao.md](../part2/conclusao.md) | [part3/relatorio_kauan.md](../part3/relatorio_kauan.md) | [relatorio_grade_redes.md](relatorio_grade_redes.md) |
+| HOBBIES | [part2/conclusao.md](../part2/conclusao.md) | [part3/relatorio_gabi.md](../part3/relatorio_gabi.md) | [relatorio_grade_redes.md](relatorio_grade_redes.md) |
+| store_total | [part2/conclusao.md](../part2/conclusao.md) | [part3/report_daniel.md](../part3/report_daniel.md) | [relatorio_grade_redes.md](relatorio_grade_redes.md) |
+
+As redes da Task 4 (relatórios em [part3/relatorio_foods.md](../part3/relatorio_foods.md), [relatorio_gabi.md](relatorio_gabi.md) e [relatorio_daniel.md](relatorio_daniel.md)) ficam como histórico.
 
 ## Organização dos arquivos
 
-`python run.py` lê as previsões de cada modelo (tabela de arquivos e scripts no [README](../README.md)) e regrava `previsoes_validacao.csv` e `metricas.csv` na raiz. O comando do check da entrega é `python part2/projeto-task2/checks/check_task2.py --submission . --dados dados --ate rede`.
+`python run.py` lê as previsões de cada modelo (tabela de arquivos e scripts no [README](../README.md)) e regrava `previsoes_validacao.csv` e `metricas.csv` na raiz. A grade de redes se refaz com `python part4/src/grade_redes.py`, e os gráficos da rede com `python part4/src/plot_rede_diagnostico.py`. O comando do check da entrega é `python part2/projeto-task2/checks/check_task2.py --submission . --dados dados --ate rede`.

@@ -37,13 +37,13 @@ O script foi reexecutado a partir de `dados/` e reproduz os CSVs versionados (di
 | Modelo | MAE | RMSE | MASE | MAE da árvore | MAE do boosting |
 |---|---:|---:|---:|---:|---:|
 | `naive_sazonal` | 343,86 | 420,12 | 1,005 | −43,0% | −46,1% |
-| `sarima` | 180,02 | 225,19 | 0,526 | +8,9% | +2,9% |
+| `sarima` | 182,50 | 228,11 | 0,533 | +7,4% | +1,5% |
 | `linear` | 146,62 | 177,57 | 0,429 | +33,7% | +26,3% |
-| `rede` | 126,65 | 155,06 | 0,370 | +54,7% | +46,3% |
+| `rede` | 142,88 | 183,40 | 0,418 | +37,2% | +29,6% |
 
 - **Naive sazonal**: as duas classes ganham nas três métricas (MAE 43% e 46% menor).
-- **SARIMA**: as duas **perdem** nas três métricas. Em MAE a árvore fica 8,9% pior e o boosting 2,9% pior. O SARIMA usa só a história da série, e as árvores, com as covariáveis, não superam essa barra em FOODS.
-- **Linear e rede**: as duas perdem para os dois. Na ordem do MASE: rede 0,370, linear 0,429, SARIMA 0,526, boosting 0,541, árvore 0,573 e naive sazonal 1,005.
+- **SARIMA**: contra o SARIMA final da Task 1, $(2,0,1)(1,1,1)_7$ ajustado com as restrições de estacionariedade e invertibilidade, as duas **perdem** nas três métricas. Em MAE a árvore fica 7,4% pior e o boosting 1,5% pior. O SARIMA usa só a história da série, e as árvores, com as covariáveis, não superam essa barra em FOODS.
+- **Linear e rede**: as duas perdem para os dois. Na ordem do MASE: rede 0,418, linear 0,429, SARIMA 0,533, boosting 0,541, árvore 0,573 e naive sazonal 1,005. A rede é a da grade única da correção final ([part4/relatorio_grade_redes.md](../part4/relatorio_grade_redes.md)).
 
 ## 5. Análise de erros e comportamento residual
 

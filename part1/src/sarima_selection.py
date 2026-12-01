@@ -1,3 +1,5 @@
+# sarima_selection.py
+
 import itertools
 import warnings
 
@@ -22,13 +24,13 @@ def fit_candidate(y: pd.Series, d: int, D: int, order: tuple, seasonal_order: tu
         y,
         order=(p, d, q),
         seasonal_order=(P, D, Q, SEASON),
-        enforce_stationarity=False,
-        enforce_invertibility=False,
+        enforce_stationarity=True,
+        enforce_invertibility=True,
     )
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            result = model.fit(disp=False, maxiter=200)
+            result = model.fit(disp=False, maxiter=1000)
         return {
             "aic": float(result.aic),
             "bic": float(result.bic),
@@ -202,3 +204,8 @@ def run_grid() -> tuple[pd.DataFrame, pd.DataFrame]:
 if __name__ == "__main__":
     grid, summary = run_grid()
     print(summary.to_string(index=False))
+
+    # NEW: export phi/theta/Phi/Theta for the final specs
+    from src.sarima_coefficients import run as run_coefficients
+    coefs_long, coefs_summary = run_coefficients()
+    print(coefs_summary.to_string(index=False))

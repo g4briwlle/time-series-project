@@ -52,7 +52,7 @@ REDE = {"rede"}
 # (store_total: MLP recursivo; HOBBIES: LSTM recursiva; FOODS: LSTM com cabeças por horizonte).
 MODEL_PREDICTIONS = [
     ("linear", "FOODS", PART2 / "projeto-task2" / "linear_foods_model" / "previsoes_validacao_foods.csv", {"linear"}),
-    ("linear", "HOBBIES", PART2 / "outputs" / "previsoes_linear_direto_HOBBIES.csv", {"linear"}),
+    ("linear", "HOBBIES", PART2 / "outputs" / "previsoes_linear_recursivo_HOBBIES.csv", {"linear"}),
     ("linear", "store_total", PART2 / "outputs" / "previsoes_linear_store_total.csv", {"linear"}),
     ("arvore", "FOODS", PART3 / "outputs" / "previsoes_direto_FOODS.csv", ARVORE),
     ("arvore", "HOBBIES", PART3 / "outputs" / "previsoes_direto_HOBBIES.csv", ARVORE),

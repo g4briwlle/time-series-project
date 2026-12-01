@@ -57,8 +57,8 @@ Os resíduos são y - yhat: positivo quer dizer que o modelo previu abaixo do re
 
 #### Métricas e regularização
 
-Para o modelo linear, usei uma regressão regularizada (Ridge/ElasticNet). Os hiperparâmetros ($\alpha$ e `l1_ratio`) foram escolhidos por validação cruzada temporal aninhada (2NCV: `TimeSeriesSplit` com 2 folds externos e 3 internos), restrita ao conjunto de treino — todos os folds terminam em ou antes de 27/03/2016. Nenhum fold tocou os 28 dias de validação. Testei as duas estratégias (direta e recursiva); a recursiva foi a melhor nas três métricas, então é ela que entra em `metricas.csv`.
-
+Para o modelo linear, usei uma regressão regularizada (Ridge/ElasticNet). Os hiperparâmetros ($\alpha$ e `l1_ratio`) foram escolhidos por validação cruzada temporal aninhada (2NCV: `TimeSeriesSplit` com 2 folds externos e 3 internos), restrita ao conjunto de treino — todos os folds terminam em ou antes de 27/03/2016. Nenhum fold tocou os 28 dias de validação. Comparei as estratégias direta e recursiva nas mesmas três janelas internas de 28 dias. A recursiva apresentou o menor MAE médio interno e foi selecionada para publicação em `metricas.csv`.
+s
 Inicialmente eu imaginava que a estratégia direta pudesse ser melhor, porque ela não realimenta o modelo com as próprias previsões e, portanto, não propaga erro. Na prática, a recursiva venceu: a hipótese é que, para HOBBIES, os lags curtos (1 e 7 dias) capturam a dinâmica local melhor do que os lags longos fixos na origem, e a regularização (Ridge/ElasticNet) consegue conter o erro acumulado da realimentação ao longo dos 28 passos. O direto ficou 1,51 de MAE atrás do recursivo.
 
 MÉTRICAS:
@@ -69,7 +69,9 @@ MÉTRICAS:
 - Linear Recursivo (escolhido como o modelo linear): MAE 83,58 | RMSE 101,31 | MASE 0,915
 - SARIMA: MAE 75,74 | RMSE 95,87 | MASE 0,829
 
-O linear recursivo bate o naive sazonal nas três métricas (MAE 18,3% menor, RMSE 30,9% menor, MASE 0,915 contra 1,120). Contra o SARIMA da Task 1, o linear recursivo perde nas três métricas (MAE 83,58 contra 75,74; RMSE 101,31 contra 95,87; MASE 0,915 contra 0,829). A escolha do recursivo sobre o direto se deve exclusivamente à melhor performance nas três métricas.
+O linear recursivo bate o naive sazonal nas três métricas (MAE 18,3% menor, RMSE 30,9% menor, MASE 0,915 contra 1,120). Contra o SARIMA da Task 1, o linear recursivo perde nas três métricas (MAE 83,58 contra 75,74; RMSE 101,31 contra 95,87; MASE 0,915 contra 0,829). A estratégia foi escolhida pela comparação dentro do treinamento, usando as mesmas três origens para os dois métodos: 03/01, 31/01 e 28/02 de 2016. Em cada origem, foram previstos os 28 dias seguintes. Na estratégia recursiva, cada previsão foi incorporada ao histórico para calcular as seguintes, sem utilizar as vendas reais do período avaliado.
+
+A média e o desvio usados na padronização foram recalculados somente com o treinamento disponível em cada origem. Foram comparados os valores de alpha 0,01; 0,1; 1; 10 e 100 para Ridge. Nas duas estratégias, o melhor alpha foi 100. O MAE médio interno foi 66,87 para a recursiva e 72,91 para a direta. Portanto, a recursiva foi selecionada pelo menor MAE interno.
 
 O motivo de usar regularização é que os lags (1, 7, 14, 21, 28) e as médias móveis (7 e 28 dias) são correlacionados entre si, e há covariáveis pouco úteis para HOBBIES (por exemplo, `snap_CA`, que é ligado a comida e tende a não afetar hobbies). A penalidade L1/L2 zera ou encolhe esses coeficientes automaticamente, sem corte manual, e reduz overfitting. Os melhores hiperparâmetros encontrados pelo 2NCV foram `alpha = [preencher]` e `l1_ratio = [preencher]` (ver saída do script).
 

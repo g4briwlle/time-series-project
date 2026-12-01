@@ -98,7 +98,15 @@ def calcular_metricas(y_true, yhat, y_train):
 
 
 def main():
-    print("--- RECURSIVO HOBBIES (com 2NCV) ---")
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from forecast_search import run_series
+    return run_series("HOBBIES")
+
+
+def main_historico():
+    """Reprodução histórica; não é a seleção temporal corrigida."""
+    print("--- RECURSIVO HOBBIES (histórico) ---")
     train, val, cov = carregar_dados()
     cov = preparar_covariaveis(cov)
     X, y, feature_cols = construir_dataset(train, cov)

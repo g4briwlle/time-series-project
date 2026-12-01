@@ -45,13 +45,34 @@ Os resíduos são y - yhat: positivo quer dizer que o modelo previu abaixo do re
 - **FOODS:** o SARIMA final previu abaixo do real em 23 dos 28 dias (viés médio residual \(y-\hat y\) de +173,32); o modelo linear anterior não faz parte desta refit do SARIMA e suas comparações permanecem no próprio pipeline.
 - **HOBBIES:** o SARIMA final previu abaixo do real em 16 dos 28 dias (viés médio residual de +37,66).
 - **store_total:** o SARIMA final previu abaixo do real em 23 dos 28 dias (viés médio residual de +296,77).
-- Os resíduos de treino de cada modelo linear: [tbd] (cada autor).
+
+### Resíduos de treinamento dos modelos lineares
+
+Foram examinados os resíduos de treinamento, definidos como venda observada menos valor ajustado, com gráficos temporais, ACF e teste de Ljung–Box nos lags 7, 14 e 28.
+
+| Série | p-valor até lag 7 | p-valor até lag 14 | p-valor até lag 28 |
+|---|---:|---:|---:|
+| FOODS | ≈ 0 | ≈ 0 | ≈ 0 |
+| HOBBIES | 0,002242 | 0,000280 | 0,000275 |
+| store_total | 1,26 × 10⁻¹⁴⁵ | 6,00 × 10⁻²⁴⁶ | ≈ 0 |
+
+Nos três modelos, os p-valores ficaram abaixo de 0,05 em todos os horizontes examinados. O diagnóstico indica dependência temporal remanescente nos resíduos e motiva a avaliação de regressões com erros SARIMA.
+
+Os valores registrados como zero resultam da precisão numérica utilizada no cálculo. O teste considera conjuntamente as autocorrelações até cada lag informado. Como os resíduos foram obtidos após ajuste e seleção dos modelos, os resultados são interpretados como diagnóstico exploratório.
 
 ## Texto de cada série
 
 ### Série FOODS (Ximena)
 
-[tbd]
+O modelo utiliza dia da semana, mês, SNAP, nomes e tipos de eventos e preço médio semanal de FOODS. Os campos vazios de eventos foram preenchidos com `sem_evento`. As variáveis categóricas foram codificadas com `OneHotEncoder`, e o preço foi padronizado dentro de cada corte de treinamento, utilizando um `Pipeline`.
+
+Foram comparados regressão comum (OLS), Ridge e Lasso. Para Ridge e Lasso, foram testados os valores de alpha 0,01; 0,1; 1; 10 e 100. A seleção utilizou o menor MAE médio em três cortes temporais internos de 28 dias, com origens em 03/01, 31/01 e 28/02 de 2016.
+
+O modelo selecionado foi Lasso com alpha=0,1, com MAE médio interno de 253,536. Os melhores resultados de Ridge e OLS foram 254,549 e 254,653, respectivamente. A vantagem interna do Lasso foi pequena.
+
+Após o reajuste com as 1.885 observações do treinamento, o Lasso apresentou MAE de 146,621, RMSE de 177,571 e MASE de 0,428605 na validação oficial. Superou o naive sazonal e o SARIMA atualizado nas três métricas.
+
+A preparação a detalhe dos dados, as variáveis utilizadas, a seleção entre OLS, Ridge e Lasso e os resultados da série FOODS estão descritos em [Modelo linear — FOODS](projeto-task2/comparacao_foods.md).
 
 ### Série HOBBIES (Gabrielle)
 

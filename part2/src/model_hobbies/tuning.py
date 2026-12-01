@@ -9,7 +9,7 @@ import numpy as np
 from itertools import product
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_error
-from sklearn.linear_model import Ridge
+from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
 
 
@@ -19,6 +19,11 @@ def _expand_grid(param_grid):
 
 
 def make_ridge(**p):  return Ridge(**p)
+def make_linear(alpha=1.0):
+    if alpha == 0:
+        return LinearRegression()
+
+    return Ridge(alpha=alpha)
 def make_rf(**p):     return RandomForestRegressor(random_state=42, n_jobs=-1, **p)
 def make_hgb(**p):    return HistGradientBoostingRegressor(random_state=42, verbose=0, **p)
 

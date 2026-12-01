@@ -3,11 +3,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import TimeSeriesSplit
-
 try:
-    from .tuning import nested_cv, make_ridge
+    from .tuning import make_linear
 except ImportError:
-    from tuning import nested_cv, make_ridge
+    from tuning import make_linear
 
 DATA_DIR = Path("dados")
 SERIE = "HOBBIES"
@@ -17,7 +16,7 @@ VAL_START = pd.Timestamp("2016-03-28")
 VAL_END = pd.Timestamp("2016-04-24")
 LAGS = [1, 7, 14, 21, 28]
 TIPOS_EVENTO = ["Sporting", "Cultural", "National", "Religious"]
-GRID_RIDGE = {"alpha": [0.01, 0.1, 1.0, 10.0, 100.0]}
+GRID_LINEAR = {"alpha": [0.0, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]}
 
 
 def carregar_dados():
@@ -43,15 +42,10 @@ def preparar_covariaveis(cov, stats):
 
 
 def calcular_stats(train, cov):
-    origem = train["date"].max()
-    cov_train = cov[cov["date"] <= origem]
-
-    return {
-        "y_mean": float(train[SERIE].mean()),
-        "y_std": float(train[SERIE].std(ddof=0)),
-        "preco_mean": float(cov_train[PRECO_COL].mean()),
-        "preco_std": float(cov_train[PRECO_COL].std(ddof=0)),
-    }
+    cov_train = cov[cov["date"] <= train["date"].max()]
+    return {"y_mean": float(train[SERIE].mean()), "y_std": float(train[SERIE].std(ddof=0)),
+            "preco_mean": float(cov_train[PRECO_COL].mean()),
+            "preco_std": float(cov_train[PRECO_COL].std(ddof=0))}
 
 
 def _features_dia(t, y_hist_std, cov_row, feature_cols):
@@ -82,10 +76,8 @@ def construir_dataset(train, cov, stats):
 
 def prever_recursivo(modelo, train, cov, feature_cols, stats, datas_alvo=None):
     y_hist_std = list((train[SERIE] - stats["y_mean"]) / stats["y_std"])
-
     if datas_alvo is None:
         datas_alvo = pd.date_range(VAL_START, VAL_END, freq="D")
-
     cov_alvo = cov.set_index("date").loc[datas_alvo]
     preds_std = []
     for data_alvo in datas_alvo:
@@ -102,52 +94,32 @@ def calcular_metricas(y_true, yhat, y_train):
     return {"mae": mae, "rmse": rmse, "mase": mae / escala if escala > 0 else float("nan")}
 
 def avaliar_corte_recursivo(treino, avaliacao, cov, alpha):
-    """Ajusta no treino e prevê recursivamente os 28 dias seguintes."""
     stats = calcular_stats(treino, cov)
     cov_preparadas = preparar_covariaveis(cov, stats)
+    X, y, feature_cols = construir_dataset(treino, cov_preparadas, stats)
 
-    X, y, feature_cols = construir_dataset(
-        treino, cov_preparadas, stats
-    )
-
-    modelo = make_ridge(alpha=alpha)
+    modelo = make_linear(alpha=alpha)
     modelo.fit(X, y)
 
     datas = pd.DatetimeIndex(avaliacao["date"])
-
     previsoes, _ = prever_recursivo(
-        modelo,
-        treino,
-        cov_preparadas,
-        feature_cols,
-        stats,
-        datas_alvo=datas,
+        modelo, treino, cov_preparadas, feature_cols, stats, datas_alvo=datas
     )
-
     reais = avaliacao.set_index("date").loc[datas, SERIE].to_numpy()
-
     return float(np.mean(np.abs(reais - previsoes)))
 
 
 def escolher_alpha_recursivo(train, cov, alphas):
-    """Escolhe alpha em três cortes internos de 28 dias."""
-    cortes = TimeSeriesSplit(n_splits=3, test_size=28)
+    cortes = list(TimeSeriesSplit(n_splits=3, test_size=28).split(train))
     resultados = []
 
     for alpha in alphas:
-        for corte, (indices_treino, indices_avaliacao) in enumerate(
-            cortes.split(train), start=1
-        ):
-            treino = train.iloc[indices_treino].copy()
-            avaliacao = train.iloc[indices_avaliacao].copy()
-
-            mae = avaliar_corte_recursivo(
-                treino, avaliacao, cov, alpha
-            )
-
+        for corte, (it, iv) in enumerate(cortes, start=1):
+            treino = train.iloc[it].copy()
+            avaliacao = train.iloc[iv].copy()
+            mae = avaliar_corte_recursivo(treino, avaliacao, cov, alpha)
             resultados.append({
-                "alpha": alpha,
-                "corte": corte,
+                "alpha": alpha, "corte": corte,
                 "origem": treino["date"].max(),
                 "inicio_avaliacao": avaliacao["date"].min(),
                 "fim_avaliacao": avaliacao["date"].max(),
@@ -155,72 +127,55 @@ def escolher_alpha_recursivo(train, cov, alphas):
             })
 
     detalhes = pd.DataFrame(resultados)
-
     resumo = (
         detalhes.groupby("alpha", as_index=False)
-        .agg(
-            mae_medio=("mae", "mean"),
-            mae_desvio=("mae", "std"),
-        )
+        .agg(mae_medio=("mae", "mean"), mae_desvio=("mae", "std"))
         .sort_values(["mae_medio", "alpha"])
     )
-
-    melhor_alpha = float(resumo.iloc[0]["alpha"])
-
-    return melhor_alpha, detalhes, resumo
+    return float(resumo.iloc[0]["alpha"]), detalhes, resumo
 
 
 def nested_cv_recursivo(train, cov, alphas):
-    """Dois cortes externos; três cortes internos por treinamento."""
-    cortes_externos = TimeSeriesSplit(n_splits=2, test_size=28)
-    resultados_externos = []
+    externos = []
+    internos = []
 
-    for corte, (indices_treino, indices_avaliacao) in enumerate(
-        cortes_externos.split(train), start=1
+    for corte, (it, iv) in enumerate(
+        TimeSeriesSplit(n_splits=2, test_size=28).split(train), start=1
     ):
-        treino = train.iloc[indices_treino].copy()
-        avaliacao = train.iloc[indices_avaliacao].copy()
+        treino = train.iloc[it].copy()
+        avaliacao = train.iloc[iv].copy()
+        alpha, detalhes, _ = escolher_alpha_recursivo(treino, cov, alphas)
+        internos.append(detalhes.assign(corte_externo=corte))
 
-        alpha, _, _ = escolher_alpha_recursivo(
-            treino, cov, alphas
-        )
-
-        mae = avaliar_corte_recursivo(
-            treino, avaliacao, cov, alpha
-        )
-
-        resultados_externos.append({
-            "corte_externo": corte,
-            "origem": treino["date"].max(),
-            "alpha": alpha,
-            "mae": mae,
+        mae = avaliar_corte_recursivo(treino, avaliacao, cov, alpha)
+        externos.append({
+            "corte_externo": corte, "origem": treino["date"].max(),
+            "alpha": alpha, "mae": mae,
         })
 
-    # Seleção final com os três cortes internos do treino completo.
-    alpha_final, detalhes, resumo = escolher_alpha_recursivo(
-        train, cov, alphas
-    )
-
+    alpha_final, detalhes, resumo = escolher_alpha_recursivo(train, cov, alphas)
     pasta = Path(__file__).resolve().parents[2] / "outputs"
     pasta.mkdir(parents=True, exist_ok=True)
 
-    pd.DataFrame(resultados_externos).to_csv(
-        pasta / "cv_recursivo_HOBBIES_externo.csv", index=False
-    )
+    pd.DataFrame(externos).to_csv(
+        pasta / "cv_recursivo_HOBBIES_externo.csv", index=False)
+    pd.concat(internos, ignore_index=True).to_csv(
+        pasta / "cv_recursivo_HOBBIES_aninhado.csv", index=False)
     detalhes.to_csv(
-        pasta / "cv_recursivo_HOBBIES_interno.csv", index=False
-    )
+        pasta / "cv_recursivo_HOBBIES_interno.csv", index=False)
     resumo.to_csv(
-        pasta / "cv_recursivo_HOBBIES_resumo.csv", index=False
-    )
+        pasta / "cv_recursivo_HOBBIES_resumo.csv", index=False)
 
-    print("Resultados externos:")
-    print(pd.DataFrame(resultados_externos).to_string(index=False))
-    print("Seleção final dentro do treino:")
+    print("\nResultados externos:")
+    print(pd.DataFrame(externos).to_string(index=False))
+    print("\nSeleção final dentro do treino:")
     print(resumo.to_string(index=False))
+    print(f"\nSelecionado: {'OLS' if alpha_final == 0 else 'Ridge'}, alpha={alpha_final:g}")
+
+    if alpha_final == max(alphas):
+        print("Atenção: o melhor alpha continua na borda superior da grade.")
 
     return {"alpha": alpha_final}
-
 
 def main():
     print("--- LINEAR RECURSIVO HOBBIES (com 2NCV) ---")
@@ -230,18 +185,21 @@ def main():
     X, y, feature_cols = construir_dataset(train, cov, stats)
     print(f"Dataset: {len(X)} linhas | {len(feature_cols)} features")
 
-
-    best_params = nested_cv_recursivo(train, cov, GRID_RIDGE["alpha"],)
-    modelo = make_ridge(**best_params); modelo.fit(X, y)
+    best_params = nested_cv_recursivo(train, cov, GRID_LINEAR["alpha"])
+    modelo = make_linear(**best_params)
+    modelo.fit(X, y)
     yhat, datas = prever_recursivo(modelo, train, cov, feature_cols, stats)
     y_true = val.set_index("date").loc[datas, SERIE].to_numpy()
     m = calcular_metricas(y_true, yhat, train[SERIE].to_numpy())
     print(f"  [linear] VALIDAÇÃO: MAE={m['mae']:.4f} RMSE={m['rmse']:.4f} MASE={m['mase']:.4f}")
 
+    pasta = Path(__file__).resolve().parents[2] / "outputs"
+    pasta.mkdir(parents=True, exist_ok=True)
+
     pd.DataFrame({"date": datas.strftime("%Y-%m-%d"), "series": SERIE, "modelo": "linear", "yhat": yhat}).to_csv(
-        f"previsoes_linear_recursivo_{SERIE}.csv", index=False)
+        pasta / f"previsoes_linear_recursivo_{SERIE}.csv", index=False)
     pd.DataFrame([{"series": SERIE, "modelo": "linear", **m}]).to_csv(
-        f"metricas_linear_recursivo_{SERIE}.csv", index=False)
+        pasta / f"metricas_linear_recursivo_{SERIE}.csv", index=False)
 
 
 if __name__ == "__main__":

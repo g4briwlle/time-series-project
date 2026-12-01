@@ -16,35 +16,35 @@ As linhas da Task 1 (quatro baselines e SARIMA) entram como foram entregues, e o
 | FOODS | Naive | 664,64 | 722,86 | 1,943 |
 | FOODS | Naive sazonal | 343,86 | 420,12 | 1,005 |
 | FOODS | Drift | 664,97 | 723,26 | 1,944 |
-| FOODS | SARIMA | 224,51 | 278,20 | 0,656 |
+| FOODS | SARIMA | 182,50 | 228,11 | 0,533 |
 | FOODS | Linear | 146,62 | 177,57 | 0,429 |
 | HOBBIES | Média | 110,99 | 141,31 | 1,216 |
 | HOBBIES | Naive | 169,04 | 204,73 | 1,851 |
 | HOBBIES | Naive sazonal | 102,25 | 146,65 | 1,120 |
 | HOBBIES | Drift | 170,30 | 205,90 | 1,865 |
-| HOBBIES | SARIMA | 75,74 | 95,87 | 0,829 |
+| HOBBIES | SARIMA | 75,73 | 95,19 | 0,829 |
 | HOBBIES | Linear | 84,96 | 106,37 | 0,930 |
 | store_total | Média | 813,89 | 1109,59 | 1,871 |
 | store_total | Naive | 862,75 | 966,63 | 1,983 |
 | store_total | Naive sazonal | 459,18 | 655,47 | 1,056 |
 | store_total | Drift | 863,28 | 966,76 | 1,984 |
-| store_total | SARIMA | 340,36 | 448,70 | 0,782 |
+| store_total | SARIMA | 319,08 | 408,77 | 0,733 |
 | store_total | Linear | 198,89 | 271,09 | 0,457 |
 
 ## Linear, naive sazonal e SARIMA
 
-- **FOODS:** o linear ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 146,62 contra 224,51 do SARIMA e 343,86 do naive sazonal; MASE de 0,429 contra 0,656 e 1,005.
-- **HOBBIES:** o linear publicado é o Ridge recursivo com alpha=1000. Superou o naive sazonal nas três métricas (MAE de 84,96 contra 102,25; RMSE de 106,37 contra 146,65; MASE de 0,930 contra 1,120), mas ficou atrás do SARIMA nas três (MAE de 84,96 contra 75,74; RMSE de 106,37 contra 95,87; MASE de 0,930 contra 0,829).
-- **store_total:** o linear (mínimos quadrados, estratégia direta) ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 198,89 contra 340,36 do SARIMA e 459,18 do naive sazonal; MASE de 0,457 contra 0,782 e 1,056.
+- **FOODS:** o linear ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 146,62 contra 182,50 do SARIMA e 343,86 do naive sazonal; MASE de 0,429 contra 0,533 e 1,005.
+- **HOBBIES:** o linear publicado é o Ridge recursivo com alpha=1000. Superou o naive sazonal nas três métricas (MAE de 84,96 contra 102,25; RMSE de 106,37 contra 146,65; MASE de 0,930 contra 1,120), mas ficou atrás do SARIMA nas três (MAE de 84,96 contra 75,73; RMSE de 106,37 contra 95,19; MASE de 0,930 contra 0,829).
+- **store_total:** o linear (mínimos quadrados, estratégia direta) ficou melhor que o naive sazonal e que o SARIMA nas três métricas. MAE de 198,89 contra 319,08 do SARIMA e 459,18 do naive sazonal; MASE de 0,457 contra 0,733 e 1,056.
 - Nenhum linear entregue perdeu para o naive sazonal em alguma métrica, então não há série e métrica a citar. (Observação: em HOBBIES o linear entregue perde para o SARIMA, mas não para o naive sazonal — a frase exigida pelo enunciado se refere ao naive sazonal.)
 
 ## Resíduos na validação
 
 Os resíduos são y - yhat: positivo quer dizer que o modelo previu abaixo do real. As figuras estão em `part2/figures/residuos_validacao.png` (resíduos por dia) e `part2/figures/metricas_por_modelo.png` (MAE, RMSE e MASE por modelo).
 
-- **FOODS:** o SARIMA final previu abaixo do real em 23 dos 28 dias (viés médio residual \(y-\hat y\) de +173,32); o modelo linear anterior não faz parte desta refit do SARIMA e suas comparações permanecem no próprio pipeline.
-- **HOBBIES:** o SARIMA final previu abaixo do real em 16 dos 28 dias (viés médio residual de +37,66).
-- **store_total:** o SARIMA final previu abaixo do real em 23 dos 28 dias (viés médio residual de +296,77).
+- **FOODS:** o SARIMA final previu abaixo do real em 20 dos 28 dias (viés médio residual \(y-\hat y\) de +115,19); o modelo linear anterior não faz parte desta refit do SARIMA e suas comparações permanecem no próprio pipeline.
+- **HOBBIES:** o SARIMA final previu abaixo do real em 16 dos 28 dias (viés médio residual de +36,40).
+- **store_total:** o SARIMA final previu abaixo do real em 20 dos 28 dias (viés médio residual de +256,40).
 
 ### Resíduos de treinamento dos modelos lineares
 
@@ -148,7 +148,7 @@ MÉTRICAS NA VALIDAÇÃO OFICIAL:
 - Naive sazonal: MAE 102,25 | RMSE 146,65 | MASE 1,120
 - Linear Direto (resultado anterior, alpha=100): MAE 85,09 | RMSE 103,09 | MASE 0,932
 - Linear Recursivo (publicado, Ridge com alpha=1000): MAE 84,96 | RMSE 106,37 | MASE 0,930
-- SARIMA: MAE 75,74 | RMSE 95,87 | MASE 0,829
+- SARIMA: MAE 75,73 | RMSE 95,19 | MASE 0,829
 
 O Ridge recursivo publicado superou o naive sazonal nas três métricas, com redução de aproximadamente 16,9% no MAE e 27,5% no RMSE. O SARIMA apresentou menores erros nas três métricas. Os resultados da validação oficial foram utilizados para avaliar o modelo selecionado no treinamento.
 
@@ -175,12 +175,12 @@ Com isso, temos cerca de 13 covariáveis para ~1.856 pontos de dados no treino (
 | Modelo | MAE | RMSE | MASE |
 |--------|-----|------|------|
 | naive_sazonal | 459,18 | 655,47 | 1,056 |
-| sarima | 340,36 | 448,70 | 0,782 |
+| sarima | 319,08 | 408,77 | 0,733 |
 | linear | 198,89 | 271,09 | 0,457 |
 
 Contra o naive_sazonal: o linear vence nas três métricas. MAE cai 56,7% (459,18 → 198,89), RMSE cai 58,6% (655,47 → 271,09) e o MASE vai de 1,056 para 0,457 — abaixo de 1, o que significa que o modelo bate a escala do naive sazonal semanal in-sample do treino, a mesma escala usada na Task 1.
 
-Contra o SARIMA final da Task 1, ajustado até 2016-03-27 com \((2,0,1)(1,1,1)_7\), o linear também vence. MAE 41,5% menor (340,36 → 198,89), RMSE 39,6% menor (448,70 → 271,09) e MASE de 0,782 para 0,457.
+Contra o SARIMA final da Task 1, ajustado até 2016-03-27 com \((1,0,1)(1,1,1)_7\), o linear também vence. MAE 37,7% menor (319,08 → 198,89), RMSE 33,7% menor (408,77 → 271,09) e MASE de 0,733 para 0,457.
 
 Em store_total, portanto, o linear não perde para o naive sazonal nem para o SARIMA em nenhuma das três métricas, e não há ressalva a registrar para esta série nesse quesito. O ganho sobre o naive sazonal é o esperado conceitualmente: o naive repete a última semana do treino sem ajustar por SNAP, evento, preço ou nível do lag-28; o linear faz exatamente esse ajuste, mantendo a mesma estrutura direta (sem recursão) e sem usar o y da validação em nenhuma coluna.
 
@@ -192,6 +192,6 @@ Cada modelo define sua própria matriz de atributos. Em HOBBIES, entram lags de 
 
 ## Organização dos arquivos
 
-`part1/` reúne os splits, baselines, SARIMA e funções comuns de avaliação. `part2/` reúne os modelos lineares, relatórios, saídas e figuras. O consolidado lê FOODS em `part2/projeto-task2/linear_foods_model/previsoes_validacao_foods.csv`, HOBBIES em `part2/outputs/previsoes_linear_direto_HOBBIES.csv` e store_total em `part2/outputs/previsoes_linear_store_total.csv`. Esses são os caminhos efetivos de `run.py`; a descrição histórica de HOBBIES como recursivo nas seções anteriores não corresponde ao arquivo direto que o consolidado lê. Os resultados das duas estratégias não devem ser intercambiados sem regenerar as tabelas.
+`part1/` reúne os splits, baselines, SARIMA e funções comuns de avaliação. `part2/` reúne os modelos lineares, relatórios, saídas e figuras. O consolidado lê FOODS em `part2/projeto-task2/linear_foods_model/previsoes_validacao_foods.csv`, HOBBIES em `part2/outputs/previsoes_linear_recursivo_HOBBIES.csv` (a estratégia recursiva, escolhida dentro do treino) e store_total em `part2/outputs/previsoes_linear_store_total.csv`. Esses são os caminhos efetivos de `run.py`. Os resultados das duas estratégias não devem ser intercambiados sem regenerar as tabelas.
 
 Na raiz, `run.py` consolida os CSVs versionados em `previsoes_validacao.csv` e recalcula `metricas.csv`. Ele não treina os modelos. Verifica datas e previsões finitas, rejeita duplicatas e confere as métricas da Task 1 contra `part1/metricas.csv`. `part3/` acrescenta árvores e boosting e `part4/` reúne resultados e diagnósticos de redes. As figuras são geradas por scripts próprios; editar um relatório não regenera imagens.

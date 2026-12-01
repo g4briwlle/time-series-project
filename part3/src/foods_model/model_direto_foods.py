@@ -106,7 +106,14 @@ def calcular_metricas(y_true, yhat, y_train):
 
 
 def main():
-    print("--- DIRETO FOODS (hiperparâmetros fixos) ---")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from forecast_search import run_series
+    return run_series("FOODS")
+
+
+def main_historico():
+    """Reprodução dos resultados antigos; não é o ponto de entrada da busca."""
+    print("--- DIRETO FOODS (hiperparâmetros fixos, histórico) ---")
     train, val, cov = carregar_dados()
     cov = preparar_covariaveis(cov)
     X, y, feature_cols, df_full, df_lag = construir_dataset(train, cov)

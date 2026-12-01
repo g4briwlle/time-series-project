@@ -10,7 +10,7 @@ As tabelas trazem as três classes (`linear`, `arvore` ou `boosting`, e `rede`) 
 
 Nesta versão mudaram duas linhas em relação à entrega de 15/11:
 
-- **SARIMA:** é o da correção final, com as ordens escolhidas por AIC/BIC dentro de blocos com a mesma diferenciação ($d$ e $D$ fixados antes por ADF/KPSS e diagnóstico sazonal): $(1,0,2)(1,1,1)_7$ em FOODS, $(1,0,2)(0,1,1)_7$ em HOBBIES e $(2,0,1)(1,1,1)_7$ em store_total. Ver [part1/justificativa_de_modelagem.md](../part1/justificativa_de_modelagem.md).
+- **SARIMA:** é o da correção final, com as ordens escolhidas por AIC/BIC dentro de blocos com a mesma diferenciação ($d$ e $D$ fixados antes por ADF/KPSS e diagnóstico sazonal) e ajustado com as restrições de estacionariedade e invertibilidade ligadas: $(2,0,1)(1,1,1)_7$ em FOODS, $(2,0,1)(0,1,1)_7$ em HOBBIES e $(1,0,1)(1,1,1)_7$ em store_total. Ver [part1/justificativa_de_modelagem.md](../part1/justificativa_de_modelagem.md).
 - **Rede:** as três séries passaram pela mesma grade (MLP, LSTM e GRU, com janela, unidades e épocas variando), e cada uma ficou com a configuração de menor MAE médio no backtest de quatro origens dentro do treino. Ver [relatorio_grade_redes.md](relatorio_grade_redes.md).
 
 ## Resultados na validação
@@ -19,11 +19,11 @@ Nesta versão mudaram duas linhas em relação à entrega de 15/11:
 
 | Modelo | MAE | RMSE | MASE | MAE vs naive sazonal | MAE vs SARIMA |
 |---|---:|---:|---:|---:|---:|
-| `rede` | 142,88 | 183,40 | 0,418 | −58,4% | −36,4% |
-| `linear` | 146,62 | 177,57 | 0,429 | −57,4% | −34,7% |
-| `boosting` | 185,24 | 235,57 | 0,541 | −46,1% | −17,5% |
-| `arvore` | 195,98 | 255,66 | 0,573 | −43,0% | −12,7% |
-| `sarima` | 224,51 | 278,20 | 0,656 | −34,7% |  |
+| `rede` | 142,88 | 183,40 | 0,418 | −58,4% | −21,7% |
+| `linear` | 146,62 | 177,57 | 0,429 | −57,4% | −19,7% |
+| `sarima` | 182,50 | 228,11 | 0,533 | −46,9% |  |
+| `boosting` | 185,24 | 235,57 | 0,541 | −46,1% | +1,5% |
+| `arvore` | 195,98 | 255,66 | 0,573 | −43,0% | +7,4% |
 | `naive_sazonal` | 343,86 | 420,12 | 1,005 |  |  |
 
 ### HOBBIES
@@ -31,9 +31,9 @@ Nesta versão mudaram duas linhas em relação à entrega de 15/11:
 | Modelo | MAE | RMSE | MASE | MAE vs naive sazonal | MAE vs SARIMA |
 |---|---:|---:|---:|---:|---:|
 | `rede` | 69,75 | 84,25 | 0,764 | −31,8% | −7,9% |
-| `arvore` | 72,97 | 94,89 | 0,799 | −28,6% | −3,7% |
+| `arvore` | 72,97 | 94,89 | 0,799 | −28,6% | −3,6% |
 | `boosting` | 75,47 | 95,09 | 0,827 | −26,2% | −0,3% |
-| `sarima` | 75,74 | 95,87 | 0,829 | −25,9% |  |
+| `sarima` | 75,73 | 95,19 | 0,829 | −25,9% |  |
 | `linear` | 85,09 | 103,09 | 0,932 | −16,8% | +12,4% |
 | `naive_sazonal` | 102,25 | 146,65 | 1,120 |  |  |
 
@@ -41,19 +41,19 @@ Nesta versão mudaram duas linhas em relação à entrega de 15/11:
 
 | Modelo | MAE | RMSE | MASE | MAE vs naive sazonal | MAE vs SARIMA |
 |---|---:|---:|---:|---:|---:|
-| `boosting` | 173,06 | 225,11 | 0,398 | −62,3% | −49,2% |
-| `rede` | 184,54 | 228,52 | 0,424 | −59,8% | −45,8% |
-| `linear` | 198,89 | 271,09 | 0,457 | −56,7% | −41,6% |
-| `arvore` | 309,29 | 395,36 | 0,711 | −32,6% | −9,1% |
-| `sarima` | 340,36 | 448,70 | 0,782 | −25,9% |  |
+| `boosting` | 173,06 | 225,11 | 0,398 | −62,3% | −45,8% |
+| `rede` | 184,54 | 228,52 | 0,424 | −59,8% | −42,2% |
+| `linear` | 198,89 | 271,09 | 0,457 | −56,7% | −37,7% |
+| `arvore` | 309,29 | 395,36 | 0,711 | −32,6% | −3,1% |
+| `sarima` | 319,08 | 408,77 | 0,733 | −30,5% |  |
 | `naive_sazonal` | 459,18 | 655,47 | 1,056 |  |  |
 
 ## Linear, árvore, rede, naive sazonal e SARIMA
 
 - **Naive sazonal:** nenhum dos modelos das tabelas perde para ele, em nenhuma série e em nenhuma das três métricas. A rede é a que mais se afasta dele em FOODS (MAE 58,4% menor) e em HOBBIES (31,8% menor), e o boosting em store_total (62,3% menor).
-- **SARIMA:** com as ordens corrigidas, o SARIMA perde nas três métricas para todas as classes em FOODS e em store_total. Em HOBBIES, a rede, a árvore e o boosting também ganham dele nas três métricas, o boosting por muito pouco (MAE 75,47 contra 75,74, MASE 0,827 contra 0,829); o linear de HOBBIES é o único que perde para o SARIMA, nas três métricas (MAE 12,4% maior).
+- **SARIMA:** em FOODS, a rede e o linear ganham dele nas três métricas, e as duas classes de árvore perdem nas três (MAE 7,4% maior na árvore e 1,5% no boosting). Em store_total todas as classes ganham dele nas três métricas, a árvore por pouco (MAE 3,1% menor). Em HOBBIES, a rede, a árvore e o boosting ganham nas três métricas, o boosting por muito pouco (MAE 75,47 contra 75,73, MASE 0,827 contra 0,829); o linear é o único que perde, nas três (MAE 12,4% maior).
 - **Melhor modelo por série:** a rede em FOODS (MASE 0,418), com o linear logo atrás (0,429); a rede em HOBBIES (0,764), seguida da árvore (0,799); o boosting em store_total (0,398), com a rede em segundo (0,424).
-- **O que muda de série para série:** em FOODS a rede e o linear ficam à frente, e as duas classes de árvore ficam entre eles e o SARIMA. Em store_total o boosting fica à frente de todos, a rede e o linear vêm em seguida, e a árvore única (MASE 0,711) fica pouco à frente do SARIMA (0,782). Em HOBBIES todos os MASE ficam entre 0,76 e 0,93, mais perto do naive sazonal (1,120) do que nas outras séries.
+- **O que muda de série para série:** em FOODS a rede e o linear ficam à frente do SARIMA, e as duas classes de árvore ficam atrás dele. Em store_total o boosting fica à frente de todos, a rede e o linear vêm em seguida, e a árvore única (MASE 0,711) fica pouco à frente do SARIMA (0,733). Em HOBBIES todos os MASE ficam entre 0,76 e 0,93, mais perto do naive sazonal (1,120) do que nas outras séries.
 - **Ressalva:** é uma única janela de 28 dias, com quatro repetições de cada dia da semana. Diferenças pequenas não bastam para afirmar uma ordem: em FOODS a rede tem MAE 2,6% menor que o linear, mas RMSE maior (183,40 contra 177,57), e em HOBBIES o boosting fica a 0,3% do SARIMA no MAE.
 
 ## A rede em cada série

@@ -63,10 +63,10 @@ h = len(valid.get_dates())
 
 modelo = SARIMAX(
     y_train,
-    order=(2, 0, 1),
+    order=(1, 0, 1),
     seasonal_order=(1, 1, 1, 7),
-    enforce_stationarity=False,
-    enforce_invertibility=False,
+    enforce_stationarity=True,
+    enforce_invertibility=True,
 )
 res = modelo.fit(disp=False)
 
@@ -79,9 +79,9 @@ As ordens finais consolidadas são:
 
 | Série | Ordem |
 |---|---|
-| `store_total` | $(2,0,1)(1,1,1)_7$ |
-| `FOODS` | $(1,0,2)(1,1,1)_7$ |
-| `HOBBIES` | $(1,0,2)(0,1,1)_7$ |
+| `store_total` | $(1,0,1)(1,1,1)_7$ |
+| `FOODS` | $(2,0,1)(1,1,1)_7$ |
+| `HOBBIES` | $(2,0,1)(0,1,1)_7$ |
 
 Isso gera em `outputs/`:
 

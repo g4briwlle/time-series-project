@@ -1,3 +1,5 @@
+# sarima.py
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -10,9 +12,9 @@ from src.data.reader import DataReader, SERIES
 # Dicionário com as ordens finais identificadas para cada série
 # Formato: "nome_da_serie": ((p, d, q), (P, D, Q, m))
 SARIMA_ORDERS = {
-    "store_total": ((2, 0, 1), (1, 1, 1, 7)),
-    "FOODS":       ((1, 0, 2), (1, 1, 1, 7)),
-    "HOBBIES":     ((1, 0, 2), (0, 1, 1, 7)),
+    "store_total": ((1, 0, 1), (1, 1, 1, 7)),
+    "FOODS":       ((2, 0, 1), (1, 1, 1, 7)),
+    "HOBBIES":     ((2, 0, 1), (0, 1, 1, 7)),
 }
 
 OUTPUT_PATH = BASE_PATH / "outputs"
@@ -89,11 +91,11 @@ def ajustar_e_prever_sarima(train: DataReader, datas_validacao: pd.DatetimeIndex
             y_treino, 
             order=ordem, 
             seasonal_order=ordem_sazonal,
-            enforce_stationarity=False,
-            enforce_invertibility=False
+            enforce_stationarity=True,
+            enforce_invertibility=True
         )
         
-        resultado = modelo.fit(disp=False)
+        resultado = modelo.fit(disp=False, maxiter=1000)
         diagnosticar_residuos(nome, resultado)
         
         # Prever o horizonte desejado
